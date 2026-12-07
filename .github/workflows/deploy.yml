@@ -9,6 +9,10 @@ permissions:
   contents: read
   deployments: write
 
+concurrency:
+  group: deploy-nyl-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest

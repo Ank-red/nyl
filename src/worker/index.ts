@@ -1,10 +1,518 @@
-import type { WorkerEnv } from "../core/types.ts";
+import {
+  MAX_VAULT_PBKDF2_ITERATIONS,
+  verifyBearerTokenConstantTime,
+} from "../core/boxCrypto.ts";
+import { BOX_ID_PATTERN, VAULT_PBKDF2_ITERATIONS } from "../core/types.ts";
+import type {
+  EncryptedBoxEnvelope,
+  EncryptedVaultEnvelope,
+  GetVaultResponse,
+  PublishBoxesRequest,
+  PutVaultRequest,
+  WorkerEnv,
+} from "../core/types.ts";
+
+/** 管理トークンの最小許可文字数 */
+const MIN_ADMIN_TOKEN_LENGTH = 16;
+
+/** KV 内の管理台帳キー */
+const ADMIN_VAULT_KV_KEY = "admin:vault";
+
+/** `PUT /api/admin/vault` の最大ボディサイズ（2 MiB） */
+const MAX_VAULT_BODY_BYTES = 2 * 1024 * 1024;
+
+/** `POST /api/admin/publish` の最大同時公開件数 */
+const MAX_PUBLISH_BOXES = 200;
+
+/** 個別私書箱エンベロープの最大シリアライズサイズ（64 KiB） */
+const MAX_BOX_ENVELOPE_BYTES = 64 * 1024;
+
+/** `POST /api/admin/publish` の最大リクエストボディサイズ（16 MiB） */
+const MAX_PUBLISH_BODY_BYTES = 16 * 1024 * 1024;
+
+/** 公開私書箱ルート（SPA `/index.html` 配信対象） */
+const PUBLIC_BOX_PAGE_PATTERN = /^\/u\/[A-Za-z0-9_-]+\/?$/;
+
+/** 管理 API の状態変更メソッド集合 */
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder("utf-8", { fatal: true });
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function isNonEmptyString(value: unknown): value is string {
+  return typeof value === "string" && value.length > 0;
+}
+
+function applySecurityHeaders(headers: Headers, isApi: boolean): void {
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Referrer-Policy", "no-referrer");
+  headers.set("X-Frame-Options", "DENY");
+  if (isApi) {
+    headers.set("Cache-Control", "no-store");
+  }
+}
+
+function withSecurityHeaders(response: Response, isApi: boolean): Response {
+  const headers = new Headers(response.headers);
+  applySecurityHeaders(headers, isApi);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function apiJsonResponse(
+  payload: unknown,
+  status = 200,
+  extraHeaders?: Record<string, string>,
+): Response {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+  });
+  if (extraHeaders) {
+    for (const [key, value] of Object.entries(extraHeaders)) {
+      headers.set(key, value);
+    }
+  }
+  applySecurityHeaders(headers, true);
+  return new Response(JSON.stringify(payload), { status, headers });
+}
+
+type BodyReadResult =
+  { ok: true; text: string } | { ok: false; status: 400 | 413; error: string };
 
 /**
- * ANKRED Nyl Cloudflare Worker ベースエントリポイント（Worktree 1 で API 実装）
+ * メモリ枯渇防止のため、ストリーム単位で上限バイト数を検査しながらリクエスト本文を読み取る。
  */
+async function readRequestTextWithLimit(
+  request: Request,
+  maxBytes: number,
+): Promise<BodyReadResult> {
+  const contentLengthHeader = request.headers.get("Content-Length");
+  if (contentLengthHeader !== null) {
+    const declaredLength = Number(contentLengthHeader);
+    if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+      return { ok: false, status: 413, error: "payload_too_large" };
+    }
+  }
+
+  if (!request.body) {
+    return { ok: false, status: 400, error: "empty_body" };
+  }
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) {
+        break;
+      }
+      if (!value) {
+        continue;
+      }
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return { ok: false, status: 413, error: "payload_too_large" };
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+
+  try {
+    return { ok: true, text: textDecoder.decode(merged) };
+  } catch {
+    return { ok: false, status: 400, error: "invalid_utf8" };
+  }
+}
+
+function parseEncryptedBoxEnvelope(
+  value: unknown,
+): EncryptedBoxEnvelope | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (
+    value.v !== 1 ||
+    value.alg !== "AES-256-GCM" ||
+    !isNonEmptyString(value.iv) ||
+    !isNonEmptyString(value.ct) ||
+    !isNonEmptyString(value.updatedAt)
+  ) {
+    return null;
+  }
+  return {
+    v: 1,
+    alg: "AES-256-GCM",
+    iv: value.iv,
+    ct: value.ct,
+    updatedAt: value.updatedAt,
+  };
+}
+
+function parseVaultBody(
+  value: unknown,
+): Omit<EncryptedVaultEnvelope, "revision"> | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (
+    value.v !== 1 ||
+    value.kdf !== "PBKDF2-SHA256" ||
+    typeof value.iter !== "number" ||
+    !Number.isSafeInteger(value.iter) ||
+    value.iter < VAULT_PBKDF2_ITERATIONS ||
+    value.iter > MAX_VAULT_PBKDF2_ITERATIONS ||
+    !isNonEmptyString(value.salt) ||
+    !isNonEmptyString(value.iv) ||
+    !isNonEmptyString(value.ct) ||
+    !isNonEmptyString(value.updatedAt)
+  ) {
+    return null;
+  }
+  return {
+    v: 1,
+    kdf: "PBKDF2-SHA256",
+    iter: value.iter,
+    salt: value.salt,
+    iv: value.iv,
+    ct: value.ct,
+    updatedAt: value.updatedAt,
+  };
+}
+
+function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isRecord(parsed)) {
+    return null;
+  }
+  if (
+    typeof parsed.revision !== "number" ||
+    !Number.isSafeInteger(parsed.revision) ||
+    parsed.revision < 1
+  ) {
+    return null;
+  }
+  const base = parseVaultBody(parsed);
+  if (!base) {
+    return null;
+  }
+  return {
+    ...base,
+    revision: parsed.revision,
+  };
+}
+
+function parsePutVaultRequest(value: unknown): PutVaultRequest | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (
+    typeof value.expectedRevision !== "number" ||
+    !Number.isSafeInteger(value.expectedRevision) ||
+    value.expectedRevision < 0
+  ) {
+    return null;
+  }
+  const vault = parseVaultBody(value.vault);
+  if (!vault) {
+    return null;
+  }
+  return {
+    expectedRevision: value.expectedRevision,
+    vault,
+  };
+}
+
+interface ValidatedPublishEntry {
+  id: string;
+  serialized: string;
+}
+
+function parsePublishBoxesRequest(
+  value: unknown,
+): ValidatedPublishEntry[] | null {
+  if (!isRecord(value) || !Array.isArray(value.boxes)) {
+    return null;
+  }
+  if (value.boxes.length > MAX_PUBLISH_BOXES) {
+    return null;
+  }
+
+  const entries: ValidatedPublishEntry[] = [];
+  for (const item of value.boxes as PublishBoxesRequest["boxes"]) {
+    if (!isRecord(item) || typeof item.id !== "string") {
+      return null;
+    }
+    if (!BOX_ID_PATTERN.test(item.id)) {
+      return null;
+    }
+    const envelope = parseEncryptedBoxEnvelope(item.envelope);
+    if (!envelope) {
+      return null;
+    }
+    const serialized = JSON.stringify(envelope);
+    if (textEncoder.encode(serialized).byteLength > MAX_BOX_ENVELOPE_BYTES) {
+      return null;
+    }
+    entries.push({ id: item.id, serialized });
+  }
+  return entries;
+}
+
+async function handlePublicBoxGet(
+  request: Request,
+  env: WorkerEnv,
+  pathname: string,
+): Promise<Response> {
+  if (request.method.toUpperCase() !== "GET") {
+    return apiJsonResponse({ error: "method_not_allowed" }, 405, {
+      Allow: "GET",
+    });
+  }
+
+  const boxId = pathname.slice("/api/boxes/".length);
+  if (!BOX_ID_PATTERN.test(boxId)) {
+    return apiJsonResponse({ error: "invalid_box_id" }, 400);
+  }
+
+  const stored = await env.NYL_KV.get(`box:${boxId}`);
+  if (stored === null) {
+    return apiJsonResponse({ error: "not_found" }, 404);
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    return apiJsonResponse({ error: "corrupted_box_data" }, 500);
+  }
+  const envelope = parseEncryptedBoxEnvelope(parsed);
+  if (!envelope) {
+    return apiJsonResponse({ error: "corrupted_box_data" }, 500);
+  }
+  return apiJsonResponse(envelope, 200);
+}
+
+async function handleAdminRequest(
+  request: Request,
+  env: WorkerEnv,
+  url: URL,
+): Promise<Response> {
+  // 1. Fail-Closed: 管理トークン未設定または 16 文字未満時は無条件で 500 遮断
+  const adminToken = env.NYL_ADMIN_TOKEN?.trim() ?? "";
+  if (adminToken.length < MIN_ADMIN_TOKEN_LENGTH) {
+    return apiJsonResponse({ error: "admin_token_not_configured" }, 500);
+  }
+
+  // 2. Bearer トークン定数時間認証
+  const authorized = await verifyBearerTokenConstantTime(
+    request.headers.get("Authorization"),
+    adminToken,
+  );
+  if (!authorized) {
+    return apiJsonResponse({ error: "unauthorized" }, 401);
+  }
+
+  // 3. 状態変更リクエストに対する CSRF / クロスサイト検証
+  const method = request.method.toUpperCase();
+  if (MUTATING_METHODS.has(method)) {
+    if (request.headers.get("X-Nyl-Request") !== "1") {
+      return apiJsonResponse({ error: "forbidden_missing_custom_header" }, 403);
+    }
+    const secFetchSite = request.headers
+      .get("Sec-Fetch-Site")
+      ?.trim()
+      .toLowerCase();
+    if (secFetchSite === "cross-site") {
+      return apiJsonResponse({ error: "forbidden_cross_site" }, 403);
+    }
+    const origin = request.headers.get("Origin");
+    if (origin !== null && origin !== url.origin) {
+      return apiJsonResponse({ error: "forbidden_origin" }, 403);
+    }
+  }
+
+  // 4. 各管理エンドポイントのルーティング
+  if (url.pathname === "/api/admin/vault") {
+    if (method === "GET") {
+      return handleAdminVaultGet(env);
+    }
+    if (method === "PUT") {
+      return handleAdminVaultPut(request, env);
+    }
+    return apiJsonResponse({ error: "method_not_allowed" }, 405, {
+      Allow: "GET, PUT",
+    });
+  }
+
+  if (url.pathname === "/api/admin/publish") {
+    if (method === "POST") {
+      return handleAdminPublishPost(request, env);
+    }
+    return apiJsonResponse({ error: "method_not_allowed" }, 405, {
+      Allow: "POST",
+    });
+  }
+
+  return apiJsonResponse({ error: "not_found" }, 404);
+}
+
+async function handleAdminVaultGet(env: WorkerEnv): Promise<Response> {
+  const stored = await env.NYL_KV.get(ADMIN_VAULT_KV_KEY);
+  if (stored === null) {
+    const response: GetVaultResponse = { exists: false, revision: 0 };
+    return apiJsonResponse(response, 200);
+  }
+
+  const vault = parseStoredVaultEnvelope(stored);
+  if (!vault) {
+    return apiJsonResponse({ error: "corrupted_vault_data" }, 500);
+  }
+  const response: GetVaultResponse = { exists: true, vault };
+  return apiJsonResponse(response, 200);
+}
+
+async function handleAdminVaultPut(
+  request: Request,
+  env: WorkerEnv,
+): Promise<Response> {
+  const bodyResult = await readRequestTextWithLimit(
+    request,
+    MAX_VAULT_BODY_BYTES,
+  );
+  if (!bodyResult.ok) {
+    return apiJsonResponse({ error: bodyResult.error }, bodyResult.status);
+  }
+
+  let parsedBody: unknown;
+  try {
+    parsedBody = JSON.parse(bodyResult.text);
+  } catch {
+    return apiJsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const putRequest = parsePutVaultRequest(parsedBody);
+  if (!putRequest) {
+    return apiJsonResponse({ error: "invalid_vault_request" }, 400);
+  }
+
+  const existingRaw = await env.NYL_KV.get(ADMIN_VAULT_KV_KEY);
+  let currentRevision = 0;
+  if (existingRaw !== null) {
+    const existingVault = parseStoredVaultEnvelope(existingRaw);
+    if (!existingVault) {
+      return apiJsonResponse({ error: "corrupted_vault_data" }, 500);
+    }
+    currentRevision = existingVault.revision;
+  }
+
+  if (putRequest.expectedRevision !== currentRevision) {
+    return apiJsonResponse(
+      { error: "revision_conflict", currentRevision },
+      409,
+    );
+  }
+
+  const nextRevision = currentRevision + 1;
+  const nextEnvelope: EncryptedVaultEnvelope = {
+    ...putRequest.vault,
+    revision: nextRevision,
+  };
+  await env.NYL_KV.put(ADMIN_VAULT_KV_KEY, JSON.stringify(nextEnvelope));
+  return apiJsonResponse({ ok: true, revision: nextRevision }, 200);
+}
+
+async function handleAdminPublishPost(
+  request: Request,
+  env: WorkerEnv,
+): Promise<Response> {
+  const bodyResult = await readRequestTextWithLimit(
+    request,
+    MAX_PUBLISH_BODY_BYTES,
+  );
+  if (!bodyResult.ok) {
+    return apiJsonResponse({ error: bodyResult.error }, bodyResult.status);
+  }
+
+  let parsedBody: unknown;
+  try {
+    parsedBody = JSON.parse(bodyResult.text);
+  } catch {
+    return apiJsonResponse({ error: "invalid_json" }, 400);
+  }
+
+  const entries = parsePublishBoxesRequest(parsedBody);
+  if (!entries) {
+    return apiJsonResponse({ error: "invalid_publish_request" }, 400);
+  }
+
+  // 全件の事前検証通過後にのみ KV へ書き込む
+  for (const entry of entries) {
+    await env.NYL_KV.put(`box:${entry.id}`, entry.serialized);
+  }
+
+  return apiJsonResponse({ ok: true, publishedCount: entries.length }, 200);
+}
+
+/**
+ * ANKRED Nyl Cloudflare Worker のメインリクエストハンドラ。
+ */
+export async function handleWorkerRequest(
+  request: Request,
+  env: WorkerEnv,
+): Promise<Response> {
+  const url = new URL(request.url);
+  const { pathname } = url;
+
+  if (pathname.startsWith("/api/boxes/")) {
+    return handlePublicBoxGet(request, env, pathname);
+  }
+
+  if (pathname === "/api/admin" || pathname.startsWith("/api/admin/")) {
+    return handleAdminRequest(request, env, url);
+  }
+
+  if (pathname === "/api" || pathname.startsWith("/api/")) {
+    return apiJsonResponse({ error: "not_found" }, 404);
+  }
+
+  if (
+    request.method.toUpperCase() === "GET" &&
+    PUBLIC_BOX_PAGE_PATTERN.test(pathname)
+  ) {
+    const assetResponse = await env.ASSETS.fetch(
+      new URL("/index.html", request.url),
+    );
+    return withSecurityHeaders(assetResponse, false);
+  }
+
+  const assetResponse = await env.ASSETS.fetch(request);
+  return withSecurityHeaders(assetResponse, false);
+}
+
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
-    return env.ASSETS.fetch(request);
-  },
+  fetch: handleWorkerRequest,
 };

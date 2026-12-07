@@ -1,5 +1,8 @@
 ---
+import PostcardStage from "../components/public/PostcardStage.svelte";
+
 const title = "ANKRED Nyl — await new Year();";
+const description = "大切な人へ届けるデジタル年賀状";
 ---
 
 <!doctype html>
@@ -8,12 +11,37 @@ const title = "ANKRED Nyl — await new Year();";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/ogp.svg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="/ogp.svg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: #171012;
+        color: #f5efe6;
+      }
+    </style>
   </head>
   <body>
-    <main>
-      <h1>{title}</h1>
-    </main>
+    <PostcardStage client:load />
   </body>
 </html>

@@ -1,0 +1,14 @@
+name = "ankred-nyl"
+main = "src/worker/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/u/*"]
+
+[[kv_namespaces]]
+binding = "NYL_KV"
+# 本番デプロイ前に Cloudflare Workers KV Namespace ID を設定してください
+id = "00000000000000000000000000000000"

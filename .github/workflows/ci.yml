@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [prime]
+  pull_request:
+    branches: [prime]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, Format, Test & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Check types and formatting
+        run: bun run check:ci
+
+      - name: Run unit tests
+        run: bun test
+
+      - name: Build static site
+        run: bun run build

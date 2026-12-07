@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <rect width="1000" height="1480" fill="#fffbeb" />
+  <circle cx="500" cy="500" r="220" fill="#b45309" />
+  <path d="M0 1060 Q320 940 580 1050 T1000 1010 L1000 1480 L0 1480 Z" fill="#78350f" />
+  <text x="500" y="490" fill="#fef3c7" font-family="serif" font-size="132" font-weight="700" text-anchor="middle">新春</text>
+  <text x="500" y="595" fill="#fde68a" font-family="monospace" font-size="54" text-anchor="middle">2022 • 壬寅</text>
+  <text x="500" y="1300" fill="#fef3c7" font-family="serif" font-size="46" text-anchor="middle">竹林の初風 — ANKRED</text>
+</svg>

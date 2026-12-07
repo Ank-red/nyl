@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <rect width="1000" height="1480" fill="#f8fafc" />
+  <circle cx="500" cy="500" r="220" fill="#334155" />
+  <path d="M0 1060 Q320 940 580 1050 T1000 1010 L1000 1480 L0 1480 Z" fill="#0f172a" />
+  <text x="500" y="490" fill="#f1f5f9" font-family="serif" font-size="132" font-weight="700" text-anchor="middle">瑞春</text>
+  <text x="500" y="595" fill="#cbd5e1" font-family="monospace" font-size="54" text-anchor="middle">2020 • 庚子</text>
+  <text x="500" y="1300" fill="#f1f5f9" font-family="serif" font-size="46" text-anchor="middle">白銀の夜明け — ANKRED</text>
+</svg>

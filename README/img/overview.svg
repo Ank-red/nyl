@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 240" width="800" height="240" role="img" aria-label="ANKRED Nyl Architecture">
+  <rect width="800" height="240" rx="18" fill="#181214" />
+  <rect x="24" y="24" width="230" height="192" rx="14" fill="#251a1d" stroke="#dc2626" stroke-width="2" />
+  <text x="139" y="64" fill="#fca5a5" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle">Public 3D Postcard</text>
+  <text x="139" y="96" fill="#f3f4f6" font-family="monospace" font-size="12" text-anchor="middle">/u/&lt;ID&gt;#&lt;KEY&gt;</text>
+  <text x="139" y="124" fill="#d1d5db" font-family="sans-serif" font-size="12" text-anchor="middle">100:148 縦書き宛名面</text>
+  <text x="139" y="148" fill="#d1d5db" font-family="sans-serif" font-size="12" text-anchor="middle">await new Year(2027); ロック</text>
+  <text x="139" y="172" fill="#9ca3af" font-family="sans-serif" font-size="11" text-anchor="middle">AES-256-GCM 端末内復号</text>
+
+  <line x1="254" y1="120" x2="290" y2="120" stroke="#f87171" stroke-width="2" />
+
+  <rect x="290" y="24" width="220" height="192" rx="14" fill="#251a1d" stroke="#f59e0b" stroke-width="2" />
+  <text x="400" y="64" fill="#fcd34d" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle">Workers + KV</text>
+  <text x="400" y="96" fill="#f3f4f6" font-family="sans-serif" font-size="12" text-anchor="middle">ゼロ知識暗号文のみ保持</text>
+  <text x="400" y="124" fill="#d1d5db" font-family="sans-serif" font-size="12" text-anchor="middle">GET /api/boxes/:id</text>
+  <text x="400" y="148" fill="#d1d5db" font-family="sans-serif" font-size="12" text-anchor="middle">PUT /api/admin/vault</text>
+  <text x="400" y="172" fill="#9ca3af" font-family="sans-serif" font-size="11" text-anchor="middle">Fail-Closed + 楽観ロック</text>
+
+  <line x1="510" y1="120" x2="546" y2="120" stroke="#f59e0b" stroke-width="2" />
+
+  <rect x="546" y="24" width="230" height="192" rx="14" fill="#251a1d" stroke="#3b82f6" stroke-width="2" />
+  <text x="661" y="64" fill="#93c5fd" font-family="sans-serif" font-size="16" font-weight="700" text-anchor="middle">/admin Studio</text>
+  <text x="661" y="96" fill="#f3f4f6" font-family="sans-serif" font-size="12" text-anchor="middle">🎲 固有架空住所ジェネレータ</text>
+  <text x="661" y="124" fill="#d1d5db" font-family="sans-serif" font-size="12" text-anchor="middle">2 ペイン縦書きプレビュー</text>
+  <text x="661" y="148" fill="#d1d5db" font-family="sans-serif" font-size="12" text-anchor="middle">IndexedDB + PBKDF2 210k</text>
+  <text x="661" y="172" fill="#9ca3af" font-family="sans-serif" font-size="11" text-anchor="middle">BeerCSS v5 分離バンドル</text>
+</svg>

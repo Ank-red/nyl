@@ -1,0 +1,63 @@
+{
+  "name": "nyl",
+  "appTitle": "ANKRED Nyl",
+  "private": true,
+  "version": "0.1.0-pre.1",
+  "type": "module",
+  "description": "ゼロ知識 E2EE 私書箱・縦書き 3D 年賀状・元旦解禁ロック付きデジタル年賀状アプリ（await new Year();）",
+  "author": {
+    "name": "ANKRED",
+    "url": "https://ank.red",
+    "social": {
+      "x": "https://x.com/_ankred",
+      "misskey": "https://misskey.io/@Ankred"
+    }
+  },
+  "homepage": "https://github.com/Ank-red/nyl",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ank-red/nyl.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Ank-red/nyl/issues"
+  },
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "build": "bun --bun astro build",
+    "preview": "bun --bun astro preview",
+    "check": "bun --bun svelte-check --tsconfig ./tsconfig.json && bun check --no-script && bun fmt",
+    "check:ci": "bun --bun svelte-check --tsconfig ./tsconfig.json && bun check --no-script && bun fmt --check",
+    "test": "bun test",
+    "update": "ank-update",
+    "context": "ank-context",
+    "changelog": "ank-changelog",
+    "release:patch": "ank-release patch",
+    "release:minor": "ank-release minor",
+    "release:major": "ank-release major",
+    "release:pre": "ank-release pre",
+    "release:r": "ank-release release"
+  },
+  "toolkitDev": {
+    "release": {
+      "changelogFile": "README/CHANGELOG.md"
+    },
+    "context": {
+      "outputFile": "context_nyl.md"
+    }
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^9.1.6",
+    "astro": "^7.4.14",
+    "beercss": "^5.0.3",
+    "svelte": "^5.60.2"
+  },
+  "devDependencies": {
+    "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#v1.0.0-pre.6",
+    "@tsconfig/svelte": "^5.0.9",
+    "@types/bun": "^1.4.5",
+    "svelte-check": "^4.7.9",
+    "typescript": "^6.0.3",
+    "wrangler": "^4.171.0"
+  }
+}

@@ -1,0 +1,25 @@
+# AGENTS.md — ANKRED Nyl (`await new Year();`)
+
+## 1. 共通規約の参照（作業開始前に必読）
+
+本リポジトリでは、ワークスペース先頭の管制リポジトリ `ankred-handler-one` 配下の共通規約を適用する（ローカル並列配置時のみ参照）：
+
+- 行動・運用ルール: `../ankred-handler-one/COMMON_AGENTS.md`（ローカル並列配置時のみ参照）
+- 共通コーディング規約: `../ankred-handler-one/standards/common.md`（ローカル並列配置時のみ参照）
+- 適用スタック規約: `../ankred-handler-one/standards/stack-svelte-ts.md`（ローカル並列配置時のみ参照）
+
+## 2. プロジェクト固有のセキュリティ・設計不変条件
+
+1. **個人情報・秘密鍵ゼロ**: リポジトリ（コード・アセット・テスト・OGP・Git 履歴）に実名・実住所・実鍵・管理トークンを一切含めないこと。
+2. **AES-256-GCM の IV 一意性**: 個別私書箱および管理台帳の暗号化・更新時は毎回必ず `crypto.getRandomValues(new Uint8Array(12))` で新規 12 バイト IV を生成すること（IV 再利用厳禁）。
+3. **元旦解禁ロックの DOM 非マウント**: `YYYY-01-01T00:00:00+09:00`（JST）前は通信面 `<picture>` / `<img>` を DOM にマウントしないこと（CSS 非表示禁止）。`?preview=true` 解除は `import.meta.env.DEV` または `/admin` 内プレビュー限定とする。
+4. **公開／管理バンドル分離**: `/admin` 専用の `beercss` を公開画面（`/`・`/u/*`）から import しないこと。
+5. **IndexedDB Proxy 防御**: Svelte 5 `$state` を IndexedDB や `structuredClone` へ渡す直前は必ず `$state.snapshot()` を通すこと。
+6. **管理 API Fail-Closed**: `NYL_ADMIN_TOKEN` 未設定または 16 文字未満時は必ず HTTP `500` で全管理 API を遮断し、比較は SHA-256 ダイジェスト後の定数時間比較を行うこと。
+
+## 3. 検証ゲート（PR 提出前に必須実行）
+
+- `bun run check:ci`（エラー・警告ゼロ）
+- `bun test`（全 PASS）
+- `bun run build`（Astro 静的ビルド成功）
+- UI 変更時は `chrome-devtools` MCP で PC (`1280×800`)・モバイル (`390×844`)・コンソールエラー 0 件を実測確認すること。

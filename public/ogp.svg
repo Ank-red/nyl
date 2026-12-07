@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="ANKRED Nyl — await new Year();">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1113" />
+      <stop offset="100%" stop-color="#2c161a" />
+    </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffdf8" />
+      <stop offset="100%" stop-color="#f7efe2" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)" />
+  <circle cx="1050" cy="110" r="190" fill="#dc2626" opacity="0.14" />
+  <circle cx="140" cy="540" r="220" fill="#f59e0b" opacity="0.1" />
+  <rect x="160" y="85" width="880" height="460" rx="18" fill="url(#paper)" stroke="#e6d3b8" stroke-width="4" />
+  <path d="M164 96 L600 320 L1036 96" fill="none" stroke="#d8be98" stroke-width="3" />
+  <line x1="164" y1="534" x2="470" y2="255" stroke="#e4cfa8" stroke-width="2" />
+  <line x1="1036" y1="534" x2="730" y2="255" stroke="#e4cfa8" stroke-width="2" />
+  <circle cx="600" cy="316" r="56" fill="#b91c1c" stroke="#f59e0b" stroke-width="4" />
+  <text x="600" y="328" fill="#fef3c7" font-family="serif" font-size="34" font-weight="700" text-anchor="middle">賀正</text>
+  <text x="600" y="440" fill="#291a16" font-family="sans-serif" font-size="42" font-weight="700" text-anchor="middle">ANKRED Nyl</text>
+  <text x="600" y="488" fill="#991b1b" font-family="monospace" font-size="24" text-anchor="middle">await new Year();</text>
+</svg>

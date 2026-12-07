@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <defs>
+    <linearGradient id="g2027" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff8ee" />
+      <stop offset="100%" stop-color="#f7e2c7" />
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1480" fill="url(#g2027)" />
+  <circle cx="500" cy="520" r="240" fill="#b91c1c" />
+  <circle cx="500" cy="520" r="268" fill="none" stroke="#d97706" stroke-width="8" stroke-dasharray="18 14" />
+  <path d="M0 980 Q250 860 500 960 T1000 940 L1000 1480 L0 1480 Z" fill="#7f1d1d" opacity="0.92" />
+  <path d="M0 1120 Q300 1020 620 1130 T1000 1090 L1000 1480 L0 1480 Z" fill="#450a0a" />
+  <text x="500" y="505" fill="#fef3c7" font-family="serif" font-size="136" font-weight="700" text-anchor="middle">謹賀新年</text>
+  <text x="500" y="610" fill="#fde68a" font-family="monospace" font-size="54" text-anchor="middle">2027 • 丁未</text>
+  <text x="500" y="1290" fill="#fef3c7" font-family="serif" font-size="48" text-anchor="middle">新春の灯り — ANKRED Nyl</text>
+  <text x="500" y="1370" fill="#fca5a5" font-family="monospace" font-size="30" text-anchor="middle">Promise { &lt;fulfilled&gt;: Year(2027) }</text>
+</svg>

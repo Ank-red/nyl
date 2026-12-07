@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <rect width="1000" height="1480" fill="#ecfdf5" />
+  <circle cx="500" cy="500" r="220" fill="#047857" />
+  <path d="M0 1060 Q320 940 580 1050 T1000 1010 L1000 1480 L0 1480 Z" fill="#064e3b" />
+  <text x="500" y="490" fill="#d1fae5" font-family="serif" font-size="132" font-weight="700" text-anchor="middle">迎春</text>
+  <text x="500" y="595" fill="#a7f3d0" font-family="monospace" font-size="54" text-anchor="middle">2025 • 乙巳</text>
+  <text x="500" y="1300" fill="#d1fae5" font-family="serif" font-size="46" text-anchor="middle">静寂の結び — ANKRED</text>
+</svg>

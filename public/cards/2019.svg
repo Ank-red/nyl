@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <rect width="1000" height="1480" fill="#fff1f2" />
+  <circle cx="500" cy="500" r="220" fill="#9f1239" />
+  <path d="M0 1060 Q320 940 580 1050 T1000 1010 L1000 1480 L0 1480 Z" fill="#881337" />
+  <text x="500" y="490" fill="#ffe4e6" font-family="serif" font-size="132" font-weight="700" text-anchor="middle">慶春</text>
+  <text x="500" y="595" fill="#fecdd3" font-family="monospace" font-size="54" text-anchor="middle">2019 • 己亥</text>
+  <text x="500" y="1300" fill="#ffe4e6" font-family="serif" font-size="46" text-anchor="middle">山里の初雪 — ANKRED</text>
+</svg>

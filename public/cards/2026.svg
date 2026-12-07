@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <rect width="1000" height="1480" fill="#fff7ed" />
+  <circle cx="500" cy="500" r="220" fill="#c2410c" />
+  <path d="M0 1040 Q280 910 540 1020 T1000 980 L1000 1480 L0 1480 Z" fill="#7c2d12" />
+  <text x="500" y="490" fill="#ffedd5" font-family="serif" font-size="132" font-weight="700" text-anchor="middle">賀正</text>
+  <text x="500" y="595" fill="#fed7aa" font-family="monospace" font-size="54" text-anchor="middle">2026 • 丙午</text>
+  <text x="500" y="1300" fill="#ffedd5" font-family="serif" font-size="46" text-anchor="middle">暁の疾走 — ANKRED</text>
+</svg>

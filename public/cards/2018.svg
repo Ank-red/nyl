@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1480" width="1000" height="1480">
+  <rect width="1000" height="1480" fill="#f0fdfa" />
+  <circle cx="500" cy="500" r="220" fill="#115e59" />
+  <path d="M0 1060 Q320 940 580 1050 T1000 1010 L1000 1480 L0 1480 Z" fill="#134e4a" />
+  <text x="500" y="490" fill="#ccfbf1" font-family="serif" font-size="132" font-weight="700" text-anchor="middle">頌春</text>
+  <text x="500" y="595" fill="#99f6e4" font-family="monospace" font-size="54" text-anchor="middle">2018 • 戊戌</text>
+  <text x="500" y="1300" fill="#ccfbf1" font-family="serif" font-size="46" text-anchor="middle">黎明の印 — ANKRED</text>
+</svg>

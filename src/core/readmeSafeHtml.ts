@@ -56,9 +56,11 @@ function renderInline(raw: string): string {
     return `\u0000T${idx}\u0000`;
   };
 
-  let s = raw.replace(/`([^`\n]+)`/g, (_m, code: string) =>
-    stash(`<code>${escapeHtml(code)}</code>`),
-  );
+  let s = raw
+    .replace(/\u0000/g, "")
+    .replace(/`([^`\n]+)`/g, (_m, code: string) =>
+      stash(`<code>${escapeHtml(code)}</code>`),
+    );
 
   // 画像は案内ドロワー内では安全な代替キャプション（または外部 HTTPS のみ）として表示
   s = s.replace(
@@ -105,9 +107,12 @@ function renderInline(raw: string): string {
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
 
-  return s.replace(/\u0000T(\d+)\u0000/g, (_m, idx: string) => {
-    return tokens[Number(idx)] ?? "";
-  });
+  for (let pass = 0; pass < 4 && s.includes("\u0000T"); pass++) {
+    s = s.replace(/\u0000T(\d+)\u0000/g, (_m, idx: string) => {
+      return tokens[Number(idx)] ?? "";
+    });
+  }
+  return s;
 }
 
 /**

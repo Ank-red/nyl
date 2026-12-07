@@ -27,4 +27,17 @@ describe("readmeSafeHtml", () => {
     expect(html).toContain('href="https://ank.red"');
     expect(html).toContain("nyl-blocked-link");
   });
+
+  test("インラインコードを含むリンクラベルをトークン漏れ・XSSなしで展開する", () => {
+    const html = renderSafeReadmeHtml(
+      "詳細は [`LICENSE`](./LICENSE) および [`<script>`](https://ank.red) を参照（\u0000T0\u0000偽装テスト）。",
+    );
+    expect(html).toContain('<a href="./LICENSE"><code>LICENSE</code></a>');
+    expect(html).toContain(
+      '<a href="https://ank.red" target="_blank" rel="noopener noreferrer"><code>&lt;script&gt;</code></a>',
+    );
+    expect(html).not.toContain("\u0000");
+    expect(html).not.toContain(">T0<");
+    expect(html).not.toContain("<script>");
+  });
 });

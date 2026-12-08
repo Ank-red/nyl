@@ -11,4 +11,4 @@ run_worker_first = ["/api/*", "/u/*"]
 [[kv_namespaces]]
 binding = "NYL_KV"
 # 本番デプロイ前に Cloudflare Workers KV Namespace ID を設定してください
-id = "00000000000000000000000000000000"
+id = "fe02f6bcc7884524a48ce43ece3d75ca"

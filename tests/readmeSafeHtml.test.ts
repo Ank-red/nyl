@@ -25,7 +25,7 @@ describe("readmeSafeHtml", () => {
     expect(html).not.toContain("<script>");
     expect(html).toContain("&lt;script&gt;");
     expect(html).toContain('href="https://ank.red"');
-    expect(html).toContain("nyl-blocked-link");
+    expect(html).toContain("readme-blocked-link");
   });
 
   test("インラインコードを含むリンクラベルをトークン漏れ・XSSなしで展開する", () => {

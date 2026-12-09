@@ -17,7 +17,15 @@
 5. **IndexedDB Proxy 防御**: Svelte 5 `$state` を IndexedDB や `structuredClone` へ渡す直前は必ず `$state.snapshot()` を通すこと。
 6. **管理 API Fail-Closed**: `NYL_ADMIN_TOKEN` 未設定または 16 文字未満時は必ず HTTP `500` で全管理 API を遮断し、比較は SHA-256 ダイジェスト後の定数時間比較を行うこと。
 
-## 3. 検証ゲート（PR 提出前に必須実行）
+## 3. コミット規約・リリース運用
+
+- コミットプレフィックスは `Add:` / `Change:` / `Fix:` / `Remove:` / `Dev:` を使用する。
+  - `Add:` / `Change:` / `Fix:` / `Remove:` の 1 行目には関数名・ファイル名・技術専門用語を書かず、利用者から見た変化を平易な日本語で記述する。
+  - 内部整備・CI・依存更新・規約同期等の裏方変更はすべて `Dev:` を使用する。
+- 内部パッケージ `@ankred/toolkit-dev` は `#prime` ブランチ参照を維持する。
+- 本番デプロイは `prime` マージ時ではなく、安定版タグ（`vX.Y.Z`）発行時に連動させる（Release-Gated Deploy）。
+
+## 4. 検証ゲート（PR 提出前に必須実行）
 
 - `bun run check:ci`（エラー・警告ゼロ）
 - `bun test`（全 PASS）

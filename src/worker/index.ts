@@ -47,10 +47,37 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }
 
+/** 公開・管理 HTML 向け Content-Security-Policy（外部通信・埋め込み・object を遮断） */
+const PAGE_CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "object-src 'none'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+/** API 応答向け厳格 Content-Security-Policy */
+const API_CONTENT_SECURITY_POLICY =
+  "default-src 'none'; frame-ancestors 'none'; base-uri 'none'";
+
+/** 端末機能アクセスを全面禁止する Permissions-Policy */
+const PERMISSIONS_POLICY =
+  "camera=(), microphone=(), geolocation=(), payment=(), usb=()";
+
 function applySecurityHeaders(headers: Headers, isApi: boolean): void {
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Referrer-Policy", "no-referrer");
   headers.set("X-Frame-Options", "DENY");
+  headers.set("Permissions-Policy", PERMISSIONS_POLICY);
+  headers.set(
+    "Content-Security-Policy",
+    isApi ? API_CONTENT_SECURITY_POLICY : PAGE_CONTENT_SECURITY_POLICY,
+  );
   if (isApi) {
     headers.set("Cache-Control", "no-store");
   }

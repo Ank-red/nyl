@@ -112,6 +112,12 @@ function expectApiSecurityHeaders(response: Response): void {
   expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
   expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
   expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+  expect(response.headers.get("Permissions-Policy")).toContain(
+    "geolocation=()",
+  );
+  expect(response.headers.get("Content-Security-Policy")).toBe(
+    "default-src 'none'; frame-ancestors 'none'; base-uri 'none'",
+  );
   expect(response.headers.get("Cache-Control")).toBe("no-store");
 }
 
@@ -512,6 +518,11 @@ describe("static assets & /u/:id SPA fallback", () => {
     expect(res.headers.get("Referrer-Policy")).toBe("no-referrer");
     expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(res.headers.get("Permissions-Policy")).toContain("camera=()");
+    const csp = res.headers.get("Content-Security-Policy") ?? "";
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("object-src 'none'");
+    expect(csp).toContain("frame-ancestors 'none'");
     expect(await res.text()).toContain("Nyl");
   });
 

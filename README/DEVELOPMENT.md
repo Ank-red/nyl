@@ -27,7 +27,12 @@ bun run preview   # ビルド済みプレビュー
    ```bash
    bunx wrangler secret put NYL_ADMIN_TOKEN
    ```
-3. `wrangler.toml` にカスタムドメイン／ルートを追加して `bunx wrangler deploy`（または GitHub Actions `deploy.yml`）でデプロイします。
+3. `wrangler.toml` にカスタムドメイン／ルートを設定し、安定版タグ（`vX.Y.Z`）発行時の `deploy.yml`（Release-Gated Deploy）で本番配備します。開発中の動作確認はローカルまたは `workflow_dispatch`（`preview`）で行います。
+
+## コミット規約
+
+- `Add:` / `Change:` / `Fix:` / `Remove:` の 1 行目は、関数名・ファイル名・技術専門用語を使わず利用者から見た変化を平易な日本語で記述します。
+- CI・依存更新・ドキュメント整備・リファクタリング等の裏方変更は `Dev:` を使用します。
 
 ## API 仕様概要
 

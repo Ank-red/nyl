@@ -844,19 +844,23 @@
     width: 100%;
     height: 100%;
     display: flex;
+    align-items: center;
+    justify-content: center;
     background: #1a1214;
   }
 
   .nyl-artwork-picture {
     width: 100%;
     height: 100%;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .nyl-artwork-img {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     display: block;
   }
 

@@ -27,6 +27,13 @@
     typeof __APP_VERSION__ === "string" ? __APP_VERSION__ : "0.1.0";
   const appReadmeHtml =
     typeof __APP_README_HTML__ === "string" ? __APP_README_HTML__ : "";
+
+  const downloadExt = $derived.by(() => {
+    const cleanUrl = currentCard.downloadUrl.split(/[?#]/)[0] ?? "";
+    const lastSegment = cleanUrl.split("/").pop() ?? "";
+    const dotIndex = lastSegment.lastIndexOf(".");
+    return dotIndex > 0 ? lastSegment.slice(dotIndex + 1).toLowerCase() : "svg";
+  });
 </script>
 
 {#if open}
@@ -76,7 +83,7 @@
               <a
                 class="nyl-download-link"
                 href={currentCard.downloadUrl}
-                download={`ankred-nyl-${currentCard.year}.svg`}
+                download={`ankred-nyl-${currentCard.year}.${downloadExt}`}
               >
                 原本をダウンロード（{currentCard.year} 年）
               </a>

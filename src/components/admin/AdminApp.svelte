@@ -669,16 +669,6 @@
 
 <style>
   .nyl-admin-root {
-    --primary: #9f1239;
-    --on-primary: #ffffff;
-    --primary-container: #ffe4e6;
-    --on-primary-container: #4c0519;
-    --secondary: #475569;
-    --on-secondary: #ffffff;
-    --secondary-container: #e2e8f0;
-    --on-secondary-container: #0f172a;
-    --tertiary: #9a3412;
-    --on-tertiary: #ffffff;
     min-height: 100dvh;
     display: flex;
     flex-direction: column;
@@ -745,13 +735,13 @@
   }
 
   .stat-sent {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
   }
 
   .stat-unsent {
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
   }
 
   .header-actions {
@@ -917,14 +907,14 @@
     font-weight: 700;
     padding: 0.12rem 0.45rem;
     border-radius: 999px;
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
     flex: none;
   }
 
   .sent-pill-done {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
   }
 
   .recipient-row-actions {
@@ -1027,13 +1017,13 @@
   }
 
   .sync-badge-syncing {
-    background: #dbeafe;
-    color: #1d4ed8;
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
   }
 
   .sync-badge-success {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--primary-container);
+    color: var(--on-primary-container);
   }
 
   .sync-badge-conflict,

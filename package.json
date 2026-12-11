@@ -2,7 +2,7 @@
   "name": "nyl",
   "appTitle": "ANKRED Nyl",
   "private": true,
-  "version": "0.1.0-pre.3",
+  "version": "1.0.0-pre.1",
   "type": "module",
   "description": "ゼロ知識 E2EE 私書箱・縦書き 3D 年賀状・元旦解禁ロック付きデジタル年賀状アプリ（await new Year();）",
   "author": {
@@ -30,7 +30,6 @@
     "check:ci": "bun --bun svelte-check --tsconfig ./tsconfig.json && bun check --no-script && bun fmt --check",
     "test": "bun test",
     "update": "ank-update",
-    "context": "ank-context",
     "changelog": "ank-changelog",
     "release:patch": "ank-release patch",
     "release:minor": "ank-release minor",
@@ -41,9 +40,6 @@
   "toolkitDev": {
     "release": {
       "changelogFile": "README/CHANGELOG.md"
-    },
-    "context": {
-      "outputFile": "context_nyl.md"
     }
   },
   "dependencies": {

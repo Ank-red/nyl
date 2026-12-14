@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { normalizePostalCodeDigits } from "../../core/fictionalAddress.ts";
+  import { getCardByYear } from "../core/cardArchive.ts";
+  import { normalizePostalCodeDigits } from "../core/fictionalAddress.ts";
   import type {
     AdminRecipientEntry,
     YearGreetingPayload,
-  } from "../../core/types.ts";
-  import { getCardByYear } from "../../data/cards.ts";
-  import type { PreviewSideMode } from "../../states/adminState.svelte.ts";
+  } from "../core/types.ts";
+  import type { PreviewSideMode } from "../states/adminState.svelte.ts";
 
   interface Props {
     recipient: AdminRecipientEntry | null;

@@ -16,7 +16,7 @@ import type {
   PutVaultRequest,
   WorkerEnv,
 } from "../src/core/types.ts";
-import { handleWorkerRequest } from "../src/worker/index.ts";
+import { handleWorkerRequest } from "../cloudflare/worker.ts";
 
 const TEST_ORIGIN = "https://nyl.example";
 const TEST_ADMIN_TOKEN = "mock-admin-token-at-least-16-chars";

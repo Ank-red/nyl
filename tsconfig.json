@@ -18,6 +18,7 @@
     "noUnusedParameters": true
   },
   "include": [
+    "cloudflare/**/*.ts",
     "src/**/*.ts",
     "src/**/*.svelte",
     "src/**/*.d.ts",

@@ -1,4 +1,4 @@
-import type { CardArchiveEntry } from "../core/types.ts";
+import type { CardArchiveEntry } from "./types.ts";
 
 /**
  * 歴代年賀状アーカイブ（2018〜2027 年・欠番年を許容）

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { CountdownParts } from "../../core/publicCardLogic.ts";
+  import type { CountdownParts } from "../core/publicCardLogic.ts";
 
   interface Props {
     year: number;

@@ -1,5 +1,5 @@
 ---
-import AdminApp from "../../components/admin/AdminApp.svelte";
+import Admin from "../../views/Admin.svelte";
 
 const title = "管理コンソール — ANKRED Nyl";
 ---
@@ -15,6 +15,6 @@ const title = "管理コンソール — ANKRED Nyl";
     <title>{title}</title>
   </head>
   <body class="light">
-    <AdminApp client:only="svelte" />
+    <Admin client:only="svelte" />
   </body>
 </html>

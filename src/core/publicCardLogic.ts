@@ -1,4 +1,4 @@
-import { CARD_ARCHIVE, getCardByYear } from "../data/cards.ts";
+import { CARD_ARCHIVE, getCardByYear } from "./cardArchive.ts";
 import {
   BOX_AAD_PREFIX,
   BOX_ID_PATTERN,

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { CardArchiveEntry } from "../../core/types.ts";
+  import type { CardArchiveEntry } from "../core/types.ts";
 
   interface Props {
     open: boolean;

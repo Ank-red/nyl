@@ -1,8 +1,8 @@
 import {
   MAX_VAULT_PBKDF2_ITERATIONS,
   verifyBearerTokenConstantTime,
-} from "../core/boxCrypto.ts";
-import { BOX_ID_PATTERN, VAULT_PBKDF2_ITERATIONS } from "../core/types.ts";
+} from "../src/core/boxCrypto.ts";
+import { BOX_ID_PATTERN, VAULT_PBKDF2_ITERATIONS } from "../src/core/types.ts";
 import type {
   EncryptedBoxEnvelope,
   EncryptedVaultEnvelope,
@@ -10,7 +10,7 @@ import type {
   PublishBoxesRequest,
   PutVaultRequest,
   WorkerEnv,
-} from "../core/types.ts";
+} from "../src/core/types.ts";
 
 /** 管理トークンの最小許可文字数 */
 const MIN_ADMIN_TOKEN_LENGTH = 16;

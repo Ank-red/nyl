@@ -1,11 +1,11 @@
 <script lang="ts">
   import "beercss";
   import { onMount } from "svelte";
-  import { CARD_ARCHIVE } from "../../data/cards.ts";
+  import { CARD_ARCHIVE } from "../core/cardArchive.ts";
   import {
     adminState,
     type SentFilterMode,
-  } from "../../states/adminState.svelte.ts";
+  } from "../states/adminState.svelte.ts";
   import AdminPostcardPreview from "./AdminPostcardPreview.svelte";
 
   let fileInputEl = $state<HTMLInputElement | null>(null);

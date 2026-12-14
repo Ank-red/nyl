@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { OmikujiResult } from "../../core/types.ts";
+  import type { OmikujiResult } from "../core/types.ts";
 
   interface Props {
     open: boolean;

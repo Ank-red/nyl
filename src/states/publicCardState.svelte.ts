@@ -1,5 +1,5 @@
 import type {} from "svelte";
-import { CARD_ARCHIVE, getCardByYear } from "../data/cards.ts";
+import { CARD_ARCHIVE, getCardByYear } from "../core/cardArchive.ts";
 import {
   type CountdownParts,
   createFallbackPublicGreeting,

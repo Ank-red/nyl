@@ -4,9 +4,9 @@
 
 ## ディレクトリ責務
 
-- `src/core/`: 暗号化・復号・架空住所生成・IndexedDB・README サニタイザ・API クライアント等の Svelte 非依存ロジックと型契約（`types.ts`）
-- `src/states/`: Svelte 5 Runes (`*.svelte.ts`) による状態管理
-- `src/components/public/`: 公開年賀状 UI（BeerCSS 禁止）
-- `src/components/admin/`: `/admin` 管理画面 UI（BeerCSS v5 専用）
-- `src/worker/`: Cloudflare Worker ルーター＆KV API
-- `src/data/`: 歴代年賀状メタデータ（個人情報を含めないこと）
+- `cloudflare/`: Cloudflare Worker ルーター＆KV API（`cloudflare/worker.ts`）。ブラウザ用の `src/` と分離して管理する
+- `src/pages/`: Astro 静的ルートページ（`/`・`/u/`・`/admin/`）
+- `src/views/`: Svelte 5 画面層（親画面は `View` なしの `Postcard.svelte`・`Admin.svelte`、専用部品は `Postcard*.svelte`・`Admin*.svelte` として直下にフラット配置。公開画面の `Postcard*.svelte` は BeerCSS 禁止、管理画面の `Admin*.svelte` は BeerCSS v5 専用）
+- `src/states/`: Svelte 5 Runes (`*State.svelte.ts`) による状態管理
+- `src/core/`: 暗号化・復号・架空住所生成・IndexedDB・README サニタイザ・API クライアント・歴代年賀状アーカイブ（`cardArchive.ts`、個人情報を含めないこと）等の Svelte 非依存ロジックと型契約（`types.ts`）
+- `tests/`: 単体テスト一括集約（`*.test.ts`）

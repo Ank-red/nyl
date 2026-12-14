@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { createPublicCardState } from "../../states/publicCardState.svelte.ts";
-  import GuideDrawer from "./GuideDrawer.svelte";
-  import OmikujiModal from "./OmikujiModal.svelte";
-  import PromiseCountdown from "./PromiseCountdown.svelte";
+  import { createPublicCardState } from "../states/publicCardState.svelte.ts";
+  import PostcardGuideDrawer from "./PostcardGuideDrawer.svelte";
+  import PostcardOmikujiDialog from "./PostcardOmikujiDialog.svelte";
+  import PostcardPromiseCountdown from "./PostcardPromiseCountdown.svelte";
 
   const cardState = createPublicCardState();
 
@@ -237,7 +237,7 @@
               </div>
             </div>
           {:else}
-            <PromiseCountdown
+            <PostcardPromiseCountdown
               year={cardState.selectedYear}
               countdown={cardState.countdown}
               latestUnlockedYear={cardState.latestUnlockedYear}
@@ -266,14 +266,14 @@
     </div>
   </main>
 
-  <OmikujiModal
+  <PostcardOmikujiDialog
     open={cardState.isOmikujiOpen}
     result={cardState.omikujiResult}
     onRedraw={() => cardState.redrawOmikuji()}
     onClose={() => cardState.closeOmikuji()}
   />
 
-  <GuideDrawer
+  <PostcardGuideDrawer
     open={cardState.isGuideOpen}
     selectedYear={cardState.selectedYear}
     currentCard={cardState.currentCard}

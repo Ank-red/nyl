@@ -16,7 +16,7 @@ import {
   type DecryptedBoxPayload,
   type EncryptedBoxEnvelope,
 } from "../src/core/types.ts";
-import { getCardByYear } from "../src/data/cards.ts";
+import { getCardByYear } from "../src/core/cardArchive.ts";
 
 function encodeBase64Url(bytes: Uint8Array): string {
   let binary = "";

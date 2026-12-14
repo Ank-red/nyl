@@ -26,7 +26,7 @@ import {
   CURRENT_NEW_YEAR,
   type YearGreetingPayload,
 } from "../core/types.ts";
-import { CARD_ARCHIVE, getCardByYear } from "../data/cards.ts";
+import { CARD_ARCHIVE, getCardByYear } from "../core/cardArchive.ts";
 
 /** 宛先一覧の送付済みフィルタ種別 */
 export type SentFilterMode = "all" | "unsent" | "sent";

@@ -11,7 +11,7 @@
         "svelte": "^5.61.1",
       },
       "devDependencies": {
-        "@ankred/toolkit-dev": "^1.1.0",
+        "@ankred/toolkit-dev": "^1.2.0",
         "@tsconfig/svelte": "^5.0.9",
         "@types/bun": "^1.4.5",
         "svelte-check": "^4.8.1",
@@ -21,7 +21,7 @@
     },
   },
   "packages": {
-    "@ankred/toolkit-dev": ["@ankred/toolkit-dev@1.1.0", "", { "bin": { "ank-dev": "cli.ts", "ank-context": "src/context.ts", "ank-release": "src/release.ts", "toolkit-dev": "cli.ts", "ank-changelog": "src/changelog.ts", "ank-ci-release": "src/ciRelease.ts", "ank-release-notes": "src/releaseNotes.ts" } }, "sha512-h2cR/zdbb08Lt+h5i7hrySOCB7Nco35uq1QK08CBaqxjBbJsOgqGf/7kK/F2n4Ytmwq3QjpSv7IjXn+kxhMKCQ=="],
+    "@ankred/toolkit-dev": ["@ankred/toolkit-dev@1.2.0", "", { "bin": { "ank-dev": "cli.ts", "ank-context": "src/context.ts", "ank-release": "src/release.ts", "toolkit-dev": "cli.ts", "ank-changelog": "src/changelog.ts", "ank-ci-release": "src/ciRelease.ts", "ank-release-notes": "src/releaseNotes.ts" } }, "sha512-0WAVrD4s8H6xjFw0Ab+kil9gUYSJ900R5ki17VxQ/i1wTXlxcOsW4SbbMvFDAobBt2pny76/F2L3wBCj8fZm4A=="],
 
     "@astrojs/compiler-binding": ["@astrojs/compiler-binding@0.6.0", "", { "optionalDependencies": { "@astrojs/compiler-binding-android-arm64": "0.6.0", "@astrojs/compiler-binding-darwin-arm64": "0.6.0", "@astrojs/compiler-binding-darwin-x64": "0.6.0", "@astrojs/compiler-binding-linux-arm64-gnu": "0.6.0", "@astrojs/compiler-binding-linux-arm64-musl": "0.6.0", "@astrojs/compiler-binding-linux-x64-gnu": "0.6.0", "@astrojs/compiler-binding-linux-x64-musl": "0.6.0", "@astrojs/compiler-binding-wasm32-wasi": "0.6.0", "@astrojs/compiler-binding-win32-arm64-msvc": "0.6.0", "@astrojs/compiler-binding-win32-x64-msvc": "0.6.0" } }, "sha512-csYKhihkwCtFzFO6K26sGWUYSCogtvfsIX0L19gh8JiESFXI3iZS1ePF8z9ZJBfWBMDP8eXvASqHysRzM4rvOg=="],
 

@@ -29,13 +29,8 @@
     "check": "bun --bun svelte-check --tsconfig ./tsconfig.json && bun check --no-script && bun fmt",
     "check:ci": "bun --bun svelte-check --tsconfig ./tsconfig.json && bun check --no-script && bun fmt --check",
     "test": "bun test",
-    "update": "ank-update",
     "changelog": "ank-changelog",
-    "release:patch": "ank-release patch",
-    "release:minor": "ank-release minor",
-    "release:major": "ank-release major",
-    "release:pre": "ank-release pre",
-    "release:r": "ank-release release"
+    "release": "ank-release"
   },
   "toolkitDev": {
     "release": {
@@ -49,7 +44,7 @@
     "svelte": "^5.61.1"
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "^1.1.0",
+    "@ankred/toolkit-dev": "^1.2.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.4.5",
     "svelte-check": "^4.8.1",

@@ -44,16 +44,16 @@
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "beercss": "^5.0.3",
-    "svelte": "^5.60.2"
+    "svelte": "^5.61.1"
   },
   "devDependencies": {
     "@ankred/toolkit-dev": "github:Ank-red/toolkit-dev#prime",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.4.5",
-    "svelte-check": "^4.7.9",
+    "svelte-check": "^4.8.1",
     "typescript": "^6.0.3",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.174.0"
   }
 }

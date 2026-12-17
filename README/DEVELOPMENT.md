@@ -14,7 +14,6 @@
 bun install
 bun run dev       # ローカル開発サーバー（?preview=true で未解禁確認可）
 bun run check     # svelte-check + bun check + bun fmt
-bun run check  # CI 検証ゲート
 bun test          # ユニットテスト
 bun run build     # dist/ 静的ビルド
 bun run preview   # ビルド済みプレビュー

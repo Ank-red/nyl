@@ -28,7 +28,7 @@
 
 ## 4. 検証ゲート（PR 提出前に必須実行）
 
-- `bun run check:ci`（エラー・警告ゼロ）
+- `bun run check`（エラー・警告ゼロ）
 - `bun test`（全 PASS）
 - `bun run build`（Astro 静的ビルド成功）
 - UI 変更時は `chrome-devtools` MCP で PC (`1280×800`)・モバイル (`390×844`)・コンソールエラー 0 件を実測確認すること（利用できない環境ではその旨を PR に明記する）。

@@ -1,9 +1,17 @@
+/**
+ * 管理台帳のローカル永続化（IndexedDB／フォールバック）と厳格スキーマ検証・JSON バックアップ
+ */
+
 import {
-  type AdminRecipientEntry,
-  type AdminVaultPayload,
-  BOX_ID_PATTERN,
-  CURRENT_NEW_YEAR,
-  type YearGreetingPayload,
+  assertSafeObjectKey,
+  hasForbiddenObjectKey,
+  isPlainRecord,
+} from "./securityGuard.ts";
+import { BOX_ID_PATTERN, CURRENT_NEW_YEAR } from "./types.ts";
+import type {
+  AdminRecipientEntry,
+  AdminVaultPayload,
+  YearGreetingPayload,
 } from "./types.ts";
 
 /** 管理画面 IndexedDB のデータベース名 */
@@ -22,30 +30,15 @@ const ADMIN_DB_VERSION = 1;
 const FALLBACK_STORAGE_KEY = "ankred-nyl-admin:local_vault";
 const KEY_BASE64URL_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const YEAR_KEY_PATTERN = /^\d{4}$/;
-const FORBIDDEN_OBJECT_KEYS = new Set([
-  "__proto__",
-  "constructor",
-  "prototype",
-]);
 
 let memoryFallbackVault: AdminVaultPayload | null = null;
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function assertSafeKey(key: string, label: string): void {
-  if (FORBIDDEN_OBJECT_KEYS.has(key)) {
-    throw new Error(`${label} に不正なキーが含まれています。`);
-  }
-}
 
 function validateYearGreeting(
   yearKey: string,
   value: unknown,
   recipientId: string,
 ): YearGreetingPayload {
-  if (!isPlainRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     throw new Error(
       `宛先 ${recipientId} の ${yearKey} 年データが不正な形式です。`,
     );
@@ -100,7 +93,7 @@ function validateRecipientEntry(
   index: number,
   seenIds: Set<string>,
 ): AdminRecipientEntry {
-  if (!isPlainRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     throw new Error(
       `宛先レコード #${index + 1} がオブジェクトではありません。`,
     );
@@ -163,7 +156,7 @@ function validateRecipientEntry(
   }
   const cleanSentYears: Record<string, boolean> = {};
   for (const [yearKey, flag] of Object.entries(sentYears)) {
-    assertSafeKey(yearKey, "sentYears");
+    assertSafeObjectKey(yearKey, "sentYears");
     if (!YEAR_KEY_PATTERN.test(yearKey) || typeof flag !== "boolean") {
       throw new Error(`宛先 "${id}" の sentYears["${yearKey}"] が不正です。`);
     }
@@ -175,7 +168,7 @@ function validateRecipientEntry(
   }
   const cleanYears: Record<string, YearGreetingPayload> = {};
   for (const [yearKey, yearEntry] of Object.entries(years)) {
-    assertSafeKey(yearKey, "years");
+    assertSafeObjectKey(yearKey, "years");
     if (!YEAR_KEY_PATTERN.test(yearKey)) {
       throw new Error(
         `宛先 "${id}" の年キー "${yearKey}" が 4 桁年ではありません。`,
@@ -220,7 +213,7 @@ export function createEmptyAdminVault(
  * 任意の未知データを `AdminVaultPayload` スキーマとして厳格検証し、安全なクローンを返す。
  */
 export function validateAdminVaultPayload(value: unknown): AdminVaultPayload {
-  if (!isPlainRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     throw new Error(
       "台帳データのルートは JSON オブジェクトである必要があります。",
     );

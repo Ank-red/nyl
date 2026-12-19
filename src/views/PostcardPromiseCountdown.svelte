@@ -1,4 +1,8 @@
 <script lang="ts">
+  /**
+   * 未解禁年の元旦カウントダウン表示パネル（`Promise { <pending> }`）
+   */
+
   import type { CountdownParts } from "../core/publicCardLogic.ts";
 
   interface Props {

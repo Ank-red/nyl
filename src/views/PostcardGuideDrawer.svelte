@@ -1,4 +1,8 @@
 <script lang="ts">
+  /**
+   * 公開年賀状の案内・歴代アーカイブ一覧・安全化 README 表示ドロワー
+   */
+
   import type { CardArchiveEntry } from "../core/types.ts";
 
   interface Props {

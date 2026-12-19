@@ -1,3 +1,7 @@
+/**
+ * `@ankred/toolkit-dev/readme` へ委譲する案内用 Markdown 安全 HTML 変換・URL サニタイズ
+ */
+
 import {
   renderSafeReadmeMarkdown,
   sanitizeReadmeUrl,

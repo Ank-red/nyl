@@ -1,0 +1,267 @@
+<script lang="ts">
+  /**
+   * 管理画面の宛先一覧・検索・送付状態フィルタパネル
+   */
+
+  import { adminState } from "../states/adminState.svelte.ts";
+  import type { SentFilterMode } from "../states/adminState.svelte.ts";
+
+  interface Props {
+    originUrl: string;
+  }
+
+  let { originUrl }: Props = $props();
+
+  function handleFilterChange(event: Event): void {
+    const select = event.currentTarget as HTMLSelectElement;
+    adminState.sentFilter = select.value as SentFilterMode;
+  }
+</script>
+
+<article class="border round panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title">宛先台帳（{adminState.targetYear}年）</h2>
+    <button
+      type="button"
+      class="small primary"
+      onclick={() => adminState.addRecipient()}
+    >
+      <i>person_add</i>
+      <span>新規宛先を追加</span>
+    </button>
+  </div>
+
+  <div class="filter-bar">
+    <div class="field label border prefix small search-field">
+      <i>search</i>
+      <input
+        id="recipient-search"
+        type="search"
+        placeholder=" "
+        bind:value={adminState.searchQuery}
+      />
+      <label for="recipient-search">宛名・ID・架空住所・メモ検索</label>
+    </div>
+
+    <div class="field label border suffix small status-filter-field">
+      <select
+        id="recipient-sent-filter"
+        value={adminState.sentFilter}
+        onchange={handleFilterChange}
+      >
+        <option value="all">すべて</option>
+        <option value="unsent">未送付のみ</option>
+        <option value="sent">送付済みのみ</option>
+      </select>
+      <label for="recipient-sent-filter">送付状態</label>
+      <i>arrow_drop_down</i>
+    </div>
+  </div>
+
+  {#if adminState.filteredRecipients.length === 0}
+    <p class="empty-list-message">
+      {#if adminState.vault.recipients.length === 0}
+        宛先がまだ登録されていません。「新規宛先を追加」から固有架空住所付きの宛先を作成できます。
+      {:else}
+        検索条件・フィルタに一致する宛先はありません。
+      {/if}
+    </p>
+  {:else}
+    <ul class="recipient-list" aria-label="宛先一覧">
+      {#each adminState.filteredRecipients as entry (entry.id)}
+        {@const isSelected = adminState.selectedRecipientId === entry.id}
+        {@const isSent = Boolean(
+          entry.sentYears[String(adminState.targetYear)],
+        )}
+        <li class="recipient-row" class:is-selected={isSelected}>
+          <label class="checkbox small sent-checkbox">
+            <input
+              type="checkbox"
+              checked={isSent}
+              aria-label={`${entry.recipientName || entry.id} の ${adminState.targetYear} 年送付済み切替`}
+              onchange={() => adminState.toggleSentYear(entry.id)}
+            />
+            <span></span>
+          </label>
+
+          <button
+            type="button"
+            class="recipient-select-btn transparent"
+            aria-current={isSelected ? "true" : undefined}
+            onclick={() => adminState.selectRecipient(entry.id)}
+          >
+            <span class="recipient-item-main">
+              <strong class="truncate">
+                {entry.recipientName || "（無題の宛先）"}{entry.honorific}
+              </strong>
+              <span class="recipient-item-meta truncate">
+                〒{entry.postalCode} ／ ID: {entry.id}
+              </span>
+            </span>
+            <span class="sent-pill" class:sent-pill-done={isSent}>
+              {isSent ? "送付済" : "未送付"}
+            </span>
+          </button>
+
+          <div class="recipient-row-actions">
+            <button
+              type="button"
+              class="circle transparent small"
+              aria-label={`${entry.recipientName || entry.id} の専用 URL をコピー`}
+              onclick={() => adminState.copyShareUrl(originUrl, entry)}
+            >
+              <i>content_copy</i>
+            </button>
+            <button
+              type="button"
+              class="circle transparent small error-text"
+              aria-label={`${entry.recipientName || entry.id} を削除`}
+              onclick={() => adminState.deleteRecipient(entry.id)}
+            >
+              <i>delete</i>
+            </button>
+          </div>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</article>
+
+<style>
+  .panel-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin: 0;
+    padding: 1rem;
+    min-width: 0;
+  }
+
+  .panel-card :global(> *) {
+    margin-block-start: 0 !important;
+  }
+
+  .panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+    gap: 0.65rem;
+  }
+
+  .search-field,
+  .status-filter-field {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .empty-list-message {
+    margin: 0.25rem 0;
+    font-size: 0.85rem;
+    opacity: 0.78;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--surface-container);
+  }
+
+  .recipient-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-height: 18rem;
+    overflow-y: auto;
+  }
+
+  .recipient-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.5rem;
+    border-radius: 0.6rem;
+    border: 1px solid var(--outline-variant);
+    background: var(--surface-container-lowest);
+    min-width: 0;
+  }
+
+  .recipient-row.is-selected {
+    border-color: var(--primary);
+    background: color-mix(
+      in srgb,
+      var(--primary-container) 35%,
+      var(--surface)
+    );
+  }
+
+  .sent-checkbox {
+    flex: none;
+  }
+
+  .recipient-select-btn {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    min-block-size: 2.5rem;
+    padding: 0.2rem 0.35rem;
+    justify-content: space-between;
+    text-align: left;
+    gap: 0.5rem;
+    border-radius: 0.4rem !important;
+  }
+
+  .recipient-item-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+    line-height: 1.3;
+  }
+
+  .recipient-item-meta {
+    font-size: 0.72rem;
+    opacity: 0.74;
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  .sent-pill {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.45rem;
+    border-radius: 999px;
+    background: var(--tertiary-container);
+    color: var(--on-tertiary-container);
+    flex: none;
+  }
+
+  .sent-pill-done {
+    background: var(--primary-container);
+    color: var(--on-primary-container);
+  }
+
+  .recipient-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    flex: none;
+  }
+
+  @media (max-width: 600px) {
+    .filter-bar {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

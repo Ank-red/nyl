@@ -1,4 +1,10 @@
-import { BOX_ID_PATTERN, type FictionalAddress } from "./types.ts";
+/**
+ * 固有架空住所・郵便番号・私書箱 ID・共有鍵・お年玉番号の CSPRNG 生成ヘルパー
+ */
+
+import { bytesToBase64Url } from "./securityGuard.ts";
+import { BOX_ID_PATTERN } from "./types.ts";
+import type { FictionalAddress } from "./types.ts";
 
 /** 架空の「都」リスト（実在自治体と完全非重複） */
 const FICTIONAL_METROPOLISES = [
@@ -145,17 +151,6 @@ function pickRandom<T>(items: readonly T[]): T {
   return items[randomInt(items.length)] as T;
 }
 
-function encodeBase64UrlNoPad(bytes: Uint8Array): string {
-  let binary = "";
-  for (let i = 0; i < bytes.length; i++) {
-    binary += String.fromCharCode(bytes[i] as number);
-  }
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
-}
-
 /**
  * 1〜99 の整数を縦書き年賀状向けの漢数字へ変換する。
  */
@@ -276,7 +271,7 @@ export function generateUniqueFictionalAddress(
 export function generateRecipientBoxId(): string {
   const bytes = new Uint8Array(9);
   crypto.getRandomValues(bytes);
-  const id = encodeBase64UrlNoPad(bytes);
+  const id = bytesToBase64Url(bytes);
   if (!BOX_ID_PATTERN.test(id)) {
     throw new Error("私書箱 ID の生成検証に失敗しました。");
   }
@@ -289,7 +284,7 @@ export function generateRecipientBoxId(): string {
 export function generateRecipientKeyBase64Url(): string {
   const keyBytes = new Uint8Array(32);
   crypto.getRandomValues(keyBytes);
-  return encodeBase64UrlNoPad(keyBytes);
+  return bytesToBase64Url(keyBytes);
 }
 
 /**

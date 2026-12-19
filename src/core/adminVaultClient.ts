@@ -1,3 +1,7 @@
+/**
+ * 管理画面と Cloudflare Workers API 間の E2EE 台帳同期・一括公開・共有 URL 生成クライアント
+ */
+
 import { validateAdminVaultPayload } from "./adminDb.ts";
 import {
   base64UrlToBytes,

@@ -1,11 +1,15 @@
+/**
+ * 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック
+ */
+
 import { CARD_ARCHIVE, getCardByYear } from "./cardArchive.ts";
-import {
-  BOX_AAD_PREFIX,
-  BOX_ID_PATTERN,
-  type DecryptedBoxPayload,
-  type EncryptedBoxEnvelope,
-  type OmikujiResult,
-  type YearGreetingPayload,
+import { hasForbiddenObjectKey, isPlainRecord } from "./securityGuard.ts";
+import { BOX_AAD_PREFIX, BOX_ID_PATTERN } from "./types.ts";
+import type {
+  DecryptedBoxPayload,
+  EncryptedBoxEnvelope,
+  OmikujiResult,
+  YearGreetingPayload,
 } from "./types.ts";
 
 /** URL パス・クエリ・フラグメントから抽出した公開カードルート情報 */
@@ -250,68 +254,63 @@ function decodeBase64Url(input: string): Uint8Array<ArrayBuffer> | null {
 export function isEncryptedBoxEnvelope(
   value: unknown,
 ): value is EncryptedBoxEnvelope {
-  if (!value || typeof value !== "object") {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
-  const candidate = value as Record<string, unknown>;
   return (
-    candidate.v === 1 &&
-    candidate.alg === "AES-256-GCM" &&
-    typeof candidate.iv === "string" &&
-    typeof candidate.ct === "string" &&
-    typeof candidate.updatedAt === "string"
+    value.v === 1 &&
+    value.alg === "AES-256-GCM" &&
+    typeof value.iv === "string" &&
+    typeof value.ct === "string" &&
+    typeof value.updatedAt === "string"
   );
 }
 
 function parseDecryptedBoxPayload(value: unknown): DecryptedBoxPayload | null {
-  if (!value || typeof value !== "object") {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return null;
   }
-  const obj = value as Record<string, unknown>;
   if (
-    typeof obj.recipientName !== "string" ||
-    typeof obj.honorific !== "string" ||
-    typeof obj.postalCode !== "string" ||
-    typeof obj.addressVertical !== "string" ||
-    typeof obj.showAddress !== "boolean" ||
-    !obj.years ||
-    typeof obj.years !== "object" ||
-    Array.isArray(obj.years)
+    typeof value.recipientName !== "string" ||
+    typeof value.honorific !== "string" ||
+    typeof value.postalCode !== "string" ||
+    typeof value.addressVertical !== "string" ||
+    typeof value.showAddress !== "boolean" ||
+    !isPlainRecord(value.years) ||
+    hasForbiddenObjectKey(value.years)
   ) {
     return null;
   }
 
-  const rawYears = obj.years as Record<string, unknown>;
   const normalizedYears: Record<string, YearGreetingPayload> = {};
-  for (const [key, entry] of Object.entries(rawYears)) {
-    if (!entry || typeof entry !== "object") {
+  for (const [key, entry] of Object.entries(value.years)) {
+    if (!isPlainRecord(entry) || hasForbiddenObjectKey(entry)) {
       return null;
     }
-    const item = entry as Record<string, unknown>;
     if (
-      typeof item.year !== "number" ||
-      !Number.isFinite(item.year) ||
-      typeof item.cardYear !== "number" ||
-      !Number.isFinite(item.cardYear) ||
-      typeof item.message !== "string" ||
-      typeof item.lotteryNumber !== "string"
+      typeof entry.year !== "number" ||
+      !Number.isFinite(entry.year) ||
+      typeof entry.cardYear !== "number" ||
+      !Number.isFinite(entry.cardYear) ||
+      typeof entry.message !== "string" ||
+      typeof entry.lotteryNumber !== "string"
     ) {
       return null;
     }
     normalizedYears[key] = {
-      year: item.year,
-      cardYear: item.cardYear,
-      message: item.message,
-      lotteryNumber: item.lotteryNumber,
+      year: entry.year,
+      cardYear: entry.cardYear,
+      message: entry.message,
+      lotteryNumber: entry.lotteryNumber,
     };
   }
 
   return {
-    recipientName: obj.recipientName,
-    honorific: obj.honorific,
-    postalCode: obj.postalCode,
-    addressVertical: obj.addressVertical,
-    showAddress: obj.showAddress,
+    recipientName: value.recipientName,
+    honorific: value.honorific,
+    postalCode: value.postalCode,
+    addressVertical: value.addressVertical,
+    showAddress: value.showAddress,
     years: normalizedYears,
   };
 }

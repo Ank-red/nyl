@@ -1,7 +1,12 @@
+/**
+ * Cloudflare Worker API エントリポイント（私書箱配信・Fail-Closed 管理 API・セキュリティヘッダー付与）
+ */
+
 import {
   MAX_VAULT_PBKDF2_ITERATIONS,
   verifyBearerTokenConstantTime,
 } from "../src/core/boxCrypto.ts";
+import { isPlainRecord } from "../src/core/securityGuard.ts";
 import { BOX_ID_PATTERN, VAULT_PBKDF2_ITERATIONS } from "../src/core/types.ts";
 import type {
   EncryptedBoxEnvelope,
@@ -38,10 +43,6 @@ const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
@@ -173,7 +174,7 @@ async function readRequestTextWithLimit(
 function parseEncryptedBoxEnvelope(
   value: unknown,
 ): EncryptedBoxEnvelope | null {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return null;
   }
   if (
@@ -197,7 +198,7 @@ function parseEncryptedBoxEnvelope(
 function parseVaultBody(
   value: unknown,
 ): Omit<EncryptedVaultEnvelope, "revision"> | null {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return null;
   }
   if (
@@ -232,7 +233,7 @@ function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
   } catch {
     return null;
   }
-  if (!isRecord(parsed)) {
+  if (!isPlainRecord(parsed)) {
     return null;
   }
   if (
@@ -253,7 +254,7 @@ function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
 }
 
 function parsePutVaultRequest(value: unknown): PutVaultRequest | null {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return null;
   }
   if (
@@ -281,7 +282,7 @@ interface ValidatedPublishEntry {
 function parsePublishBoxesRequest(
   value: unknown,
 ): ValidatedPublishEntry[] | null {
-  if (!isRecord(value) || !Array.isArray(value.boxes)) {
+  if (!isPlainRecord(value) || !Array.isArray(value.boxes)) {
     return null;
   }
   if (value.boxes.length > MAX_PUBLISH_BOXES) {
@@ -290,7 +291,7 @@ function parsePublishBoxesRequest(
 
   const entries: ValidatedPublishEntry[] = [];
   for (const item of value.boxes as PublishBoxesRequest["boxes"]) {
-    if (!isRecord(item) || typeof item.id !== "string") {
+    if (!isPlainRecord(item) || typeof item.id !== "string") {
       return null;
     }
     if (!BOX_ID_PATTERN.test(item.id)) {

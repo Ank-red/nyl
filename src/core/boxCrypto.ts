@@ -1,3 +1,13 @@
+/**
+ * 私書箱および管理台帳の Web Crypto AES-256-GCM／PBKDF2 暗号化・復号・定数時間認証
+ */
+
+import {
+  base64UrlToBytes,
+  bytesToBase64Url,
+  hasForbiddenObjectKey,
+  isPlainRecord,
+} from "./securityGuard.ts";
 import {
   BOX_AAD_PREFIX,
   BOX_ID_PATTERN,
@@ -12,6 +22,8 @@ import type {
   EncryptedVaultEnvelope,
   YearGreetingPayload,
 } from "./types.ts";
+
+export { base64UrlToBytes, bytesToBase64Url };
 
 /** AES-256 鍵長（バイト） */
 const AES_256_KEY_BYTES = 32;
@@ -28,15 +40,8 @@ const VAULT_SALT_BYTES = 16;
 /** PBKDF2 反復回数の安全上限（DoS 防止） */
 export const MAX_VAULT_PBKDF2_ITERATIONS = 2_000_000;
 
-/** パディング無し RFC 4648 base64url 許可文字パターン */
-const BASE64URL_PATTERN = /^[A-Za-z0-9_-]*$/;
-
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder("utf-8", { fatal: true });
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function toArrayBufferBytes(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
   const copy = new Uint8Array(bytes.byteLength);
@@ -49,7 +54,7 @@ function encodeUtf8(value: string): Uint8Array<ArrayBuffer> {
 }
 
 function isYearGreetingPayload(value: unknown): value is YearGreetingPayload {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
   return (
@@ -65,7 +70,7 @@ function isYearGreetingPayload(value: unknown): value is YearGreetingPayload {
 function isYearsRecord(
   value: unknown,
 ): value is Record<string, YearGreetingPayload> {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
   for (const entry of Object.values(value)) {
@@ -77,7 +82,7 @@ function isYearsRecord(
 }
 
 function isDecryptedBoxPayload(value: unknown): value is DecryptedBoxPayload {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
   return (
@@ -91,7 +96,7 @@ function isDecryptedBoxPayload(value: unknown): value is DecryptedBoxPayload {
 }
 
 function isSentYearsRecord(value: unknown): value is Record<string, boolean> {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
   for (const flag of Object.values(value)) {
@@ -103,7 +108,7 @@ function isSentYearsRecord(value: unknown): value is Record<string, boolean> {
 }
 
 function isAdminRecipientEntry(value: unknown): value is AdminRecipientEntry {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
   if (value.note !== undefined && typeof value.note !== "string") {
@@ -124,7 +129,7 @@ function isAdminRecipientEntry(value: unknown): value is AdminRecipientEntry {
 }
 
 function isAdminVaultPayload(value: unknown): value is AdminVaultPayload {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
   if (
@@ -143,48 +148,6 @@ function assertValidBoxId(boxId: string): void {
   if (typeof boxId !== "string" || !BOX_ID_PATTERN.test(boxId)) {
     throw new Error("Invalid boxId format");
   }
-}
-
-/**
- * バイト配列をパディング無し RFC 4648 base64url 文字列へ変換する。
- */
-export function bytesToBase64Url(bytes: Uint8Array): string {
-  let binary = "";
-  // 引数上限によるスタックオーバーフローを避けるためチャンク単位で変換する
-  const chunkSize = 0x8000;
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    const chunk = bytes.subarray(offset, offset + chunkSize);
-    binary += String.fromCharCode(...chunk);
-  }
-  return btoa(binary)
-    .replace(/\+/g, "-")
-    .replace(/\//g, "_")
-    .replace(/=+$/g, "");
-}
-
-/**
- * パディング無し RFC 4648 base64url 文字列をバイト配列へデコードする。
- * 不正文字または不正長の場合は例外を送出する。
- */
-export function base64UrlToBytes(encoded: string): Uint8Array<ArrayBuffer> {
-  if (typeof encoded !== "string" || !BASE64URL_PATTERN.test(encoded)) {
-    throw new Error("Invalid base64url characters");
-  }
-  if (encoded.length % 4 === 1) {
-    throw new Error("Invalid base64url length");
-  }
-  if (encoded.length === 0) {
-    return new Uint8Array(0);
-  }
-  const padLength = (4 - (encoded.length % 4)) % 4;
-  const base64 =
-    encoded.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat(padLength);
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
 }
 
 /**
@@ -249,7 +212,8 @@ export async function decryptBoxPayload(
 ): Promise<DecryptedBoxPayload> {
   assertValidBoxId(boxId);
   if (
-    !isRecord(envelope) ||
+    !isPlainRecord(envelope) ||
+    hasForbiddenObjectKey(envelope) ||
     envelope.v !== 1 ||
     envelope.alg !== "AES-256-GCM" ||
     typeof envelope.iv !== "string" ||
@@ -387,7 +351,8 @@ export async function decryptAdminVault(
     throw new Error("Vault passphrase must not be empty");
   }
   if (
-    !isRecord(envelope) ||
+    !isPlainRecord(envelope) ||
+    hasForbiddenObjectKey(envelope) ||
     envelope.v !== 1 ||
     envelope.kdf !== "PBKDF2-SHA256" ||
     typeof envelope.iter !== "number" ||

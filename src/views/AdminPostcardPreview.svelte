@@ -1,4 +1,8 @@
 <script lang="ts">
+  /**
+   * 管理画面の年賀状リアルタイムプレビューパネル（宛名面／管理者専用通信面）
+   */
+
   import { getCardByYear } from "../core/cardArchive.ts";
   import { normalizePostalCodeDigits } from "../core/fictionalAddress.ts";
   import type {

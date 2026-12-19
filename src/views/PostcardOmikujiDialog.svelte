@@ -1,4 +1,8 @@
 <script lang="ts">
+  /**
+   * 公開年賀状の新春おみくじ結果モーダルダイアログ
+   */
+
   import type { OmikujiResult } from "../core/types.ts";
 
   interface Props {

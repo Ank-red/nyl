@@ -41,8 +41,8 @@ export interface YearGreetingPayload {
   lotteryNumber: string;
 }
 
-/** `#<KEY>` で復号された私書箱の中身（複数年のデータを保持し同一 URL を永続利用可能） */
-export interface DecryptedBoxPayload {
+/** 公開私書箱・管理台帳で共通利用する宛名・架空住所・年別挨拶の基底フィールド */
+export interface RecipientCardFields {
   /** 宛名（例: `山田 太郎` / 一般公開時は `ご覧の皆様へ`） */
   recipientName: string;
   /** 敬称（例: `様` / 一般公開時は空文字） */
@@ -56,6 +56,9 @@ export interface DecryptedBoxPayload {
   /** 年文字列（`"2027"` 等）→ 年別挨拶ペイロード */
   years: Record<string, YearGreetingPayload>;
 }
+
+/** `#<KEY>` で復号された私書箱の中身（複数年のデータを保持し同一 URL を永続利用可能） */
+export interface DecryptedBoxPayload extends RecipientCardFields {}
 
 /** ゼロ知識 E2EE 管理台帳エンベロープ（`/api/admin/vault` 保存形式） */
 export interface EncryptedVaultEnvelope {
@@ -83,20 +86,13 @@ export interface FictionalAddress {
 }
 
 /** 管理画面で扱う 1 宛先レコード */
-export interface AdminRecipientEntry {
+export interface AdminRecipientEntry extends RecipientCardFields {
   /** 私書箱 ID（`/u/<id>#<key>` の `<id>`） */
   id: string;
   /** 256-bit 共有鍵（パディング無し base64url 43 文字、URL フラグメント `#<key>` に使用） */
   keyBase64Url: string;
-  recipientName: string;
-  honorific: string;
-  postalCode: string;
-  addressVertical: string;
-  showAddress: boolean;
   /** 年文字列 → 送付済みフラグ */
   sentYears: Record<string, boolean>;
-  /** 年文字列 → 年別挨拶データ */
-  years: Record<string, YearGreetingPayload>;
   /** 管理者メモ（公開私書箱には含めない） */
   note?: string;
   updatedAt: string;

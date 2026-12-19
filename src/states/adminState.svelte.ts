@@ -1,3 +1,7 @@
+/**
+ * 管理画面 `/admin` の Svelte 5 Runes 状態管理（IndexedDB 自動保存・編集・E2EE 同期・一括公開）
+ */
+
 import type {} from "svelte";
 import {
   createEmptyAdminVault,
@@ -14,19 +18,19 @@ import {
   pullRemoteVault,
   pushRemoteVault,
 } from "../core/adminVaultClient.ts";
+import { CARD_ARCHIVE, getCardByYear } from "../core/cardArchive.ts";
 import {
   generateLotteryNumber,
   generateRecipientBoxId,
   generateRecipientKeyBase64Url,
   generateUniqueFictionalAddress,
 } from "../core/fictionalAddress.ts";
-import {
-  type AdminRecipientEntry,
-  type AdminVaultPayload,
-  CURRENT_NEW_YEAR,
-  type YearGreetingPayload,
+import { CURRENT_NEW_YEAR } from "../core/types.ts";
+import type {
+  AdminRecipientEntry,
+  AdminVaultPayload,
+  YearGreetingPayload,
 } from "../core/types.ts";
-import { CARD_ARCHIVE, getCardByYear } from "../core/cardArchive.ts";
 
 /** 宛先一覧の送付済みフィルタ種別 */
 export type SentFilterMode = "all" | "unsent" | "sent";

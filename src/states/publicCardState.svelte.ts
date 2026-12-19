@@ -1,7 +1,10 @@
+/**
+ * 公開年賀状ビューの Svelte 5 Runes 状態管理（URL 解析・私書箱復号・解禁タイマー・3D 操作）
+ */
+
 import type {} from "svelte";
 import { CARD_ARCHIVE, getCardByYear } from "../core/cardArchive.ts";
 import {
-  type CountdownParts,
   createFallbackPublicGreeting,
   decryptPublicBoxEnvelope,
   drawOmikuji,
@@ -13,12 +16,13 @@ import {
   parseCardRoute,
   splitPostalCodeDigits,
 } from "../core/publicCardLogic.ts";
-import {
-  CURRENT_NEW_YEAR,
-  type CardArchiveEntry,
-  type DecryptedBoxPayload,
-  type OmikujiResult,
-  type YearGreetingPayload,
+import type { CountdownParts } from "../core/publicCardLogic.ts";
+import { CURRENT_NEW_YEAR } from "../core/types.ts";
+import type {
+  CardArchiveEntry,
+  DecryptedBoxPayload,
+  OmikujiResult,
+  YearGreetingPayload,
 } from "../core/types.ts";
 
 const TICK_INTERVAL_MS = 1_000;

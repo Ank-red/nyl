@@ -1,3 +1,7 @@
+/**
+ * 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容）
+ */
+
 import type { CardArchiveEntry } from "./types.ts";
 
 /**

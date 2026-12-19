@@ -19,11 +19,11 @@
 
 ## 3. コミット規約・リリース運用
 
-- **1 変更 1 ブランチ 1 PR**: `prime` ブランチへの直接コミット／直接 push を禁止し、目的別の作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）から `gh pr create --base prime` で Pull Request を提出する。
+- **`develop` 統合 → `prime` PR 運用**: `prime` ブランチへの直接コミット／直接 push を禁止する。日常の開発および作業ブランチ（`add/*`, `change/*`, `fix/*`, `remove/*`, `dev/*`）の変更は `develop` へ統合して検証・push し、完成後に `gh pr create --base prime --head develop` で Pull Request を提出する。
 - コミットプレフィックスは `Add:` / `Change:` / `Fix:` / `Remove:` / `Dev:` の 5 種のみを使用し、使う人から見た変化で選ぶ。
   - `Add:` / `Change:` / `Fix:` / `Remove:` の 1 行目には関数名・ファイル名・技術専門用語を書かず、利用者から見た変化を平易な日本語で記述する。
   - 内部整備・CI・依存更新・規約同期・バージョン更新等、使う人から見た挙動が変わらない変更はすべて `Dev:` を使用する。
-- 内部パッケージ `@ankred/toolkit-dev` は `#prime` ブランチ参照を維持する。
+- 公開済みの共通基盤（`@ankred/toolkit-dev` 等）は公式レジストリの SemVer 範囲指定（例: `"^1.x.x"`）を標準とし、未公開・プレリリース段階の内部依存のみ `#prime` ブランチ追従（`github:Ank-red/<repo>#prime`）とする。
 - 本番デプロイは `prime` マージ時ではなく、安定版タグ（`vX.Y.Z`）発行時に連動させる（Release-Gated Deploy）。
 
 ## 4. 検証ゲート（PR 提出前に必須実行）

@@ -7,7 +7,11 @@ import {
   verifyBearerTokenConstantTime,
 } from "../src/core/boxCrypto.ts";
 import { isPlainRecord } from "../src/core/securityGuard.ts";
-import { BOX_ID_PATTERN, VAULT_PBKDF2_ITERATIONS } from "../src/core/types.ts";
+import {
+  BOX_ID_PATTERN,
+  CURRENT_NEW_YEAR,
+  VAULT_PBKDF2_ITERATIONS,
+} from "../src/core/types.ts";
 import type {
   EncryptedBoxEnvelope,
   EncryptedVaultEnvelope,
@@ -35,8 +39,19 @@ const MAX_BOX_ENVELOPE_BYTES = 64 * 1024;
 /** `POST /api/admin/publish` の最大リクエストボディサイズ（16 MiB） */
 const MAX_PUBLISH_BODY_BYTES = 16 * 1024 * 1024;
 
-/** 公開私書箱ルート（SPA `/index.html` 配信対象） */
-const PUBLIC_BOX_PAGE_PATTERN = /^\/u\/[A-Za-z0-9_-]+\/?$/;
+/** 当年カードの元旦解禁時刻（JST 00:00:00） */
+const CURRENT_CARD_UNLOCK_TIMESTAMP_MS = Date.parse(
+  `${CURRENT_NEW_YEAR}-01-01T00:00:00+09:00`,
+);
+
+/** 解禁前アクセス遮断対象となる当年カード静的アセットパス */
+const CURRENT_CARD_ASSET_PATTERN = new RegExp(
+  `^\\/cards\\/${CURRENT_NEW_YEAR}\\.[a-z0-9]+$`,
+  "i",
+);
+
+/** 公開私書箱ルート（SPA `/index.html` 配信対象、`BOX_ID_PATTERN` と同一文字数条件） */
+const PUBLIC_BOX_PAGE_PATTERN = /^\/u\/[A-Za-z0-9_-]{6,64}\/?$/;
 
 /** 管理 API の状態変更メソッド集合 */
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
@@ -505,6 +520,51 @@ async function handleAdminPublishPost(
   return apiJsonResponse({ ok: true, publishedCount: entries.length }, 200);
 }
 
+function resolveCardPreviewAuthHeader(request: Request): string | null {
+  const authHeader = request.headers.get("Authorization");
+  if (authHeader !== null && authHeader.length > 0) {
+    return authHeader;
+  }
+  const tokenHeader = request.headers.get("X-Nyl-Admin-Token");
+  if (tokenHeader !== null) {
+    const trimmed = tokenHeader.trim();
+    if (trimmed.length > 0) {
+      return `Bearer ${trimmed}`;
+    }
+  }
+  return null;
+}
+
+async function handleCurrentYearCardAsset(
+  request: Request,
+  env: WorkerEnv,
+): Promise<Response> {
+  if (Date.now() >= CURRENT_CARD_UNLOCK_TIMESTAMP_MS) {
+    const assetResponse = await env.ASSETS.fetch(request);
+    return withSecurityHeaders(assetResponse, false);
+  }
+
+  const adminToken = env.NYL_ADMIN_TOKEN?.trim() ?? "";
+  const authHeader = resolveCardPreviewAuthHeader(request);
+  const authorized =
+    adminToken.length >= MIN_ADMIN_TOKEN_LENGTH &&
+    (await verifyBearerTokenConstantTime(authHeader, adminToken));
+
+  if (!authorized) {
+    return apiJsonResponse({ error: "card_locked" }, 403);
+  }
+
+  const assetResponse = await env.ASSETS.fetch(request);
+  const secured = withSecurityHeaders(assetResponse, false);
+  const headers = new Headers(secured.headers);
+  headers.set("Cache-Control", "private, no-store");
+  return new Response(secured.body, {
+    status: secured.status,
+    statusText: secured.statusText,
+    headers,
+  });
+}
+
 /**
  * ANKRED Nyl Cloudflare Worker のメインリクエストハンドラ。
  */
@@ -525,6 +585,10 @@ export async function handleWorkerRequest(
 
   if (pathname === "/api" || pathname.startsWith("/api/")) {
     return apiJsonResponse({ error: "not_found" }, 404);
+  }
+
+  if (CURRENT_CARD_ASSET_PATTERN.test(pathname)) {
+    return handleCurrentYearCardAsset(request, env);
   }
 
   if (

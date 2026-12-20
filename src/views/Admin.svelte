@@ -52,6 +52,7 @@
       <div class="field label border suffix small year-select-field">
         <select
           id="admin-target-year"
+          name="targetYear"
           value={String(adminState.targetYear)}
           onchange={handleYearSelectChange}
         >
@@ -93,6 +94,8 @@
           greeting={adminState.selectedYearGreeting}
           targetYear={adminState.targetYear}
           side={adminState.previewSide}
+          adminToken={adminState.adminToken}
+          apiBaseUrl={adminState.apiBaseUrl}
           onSideChange={(nextSide) => {
             adminState.previewSide = nextSide;
           }}
@@ -103,9 +106,13 @@
 
   {#if adminState.toast}
     <div
-      class="snackbar active"
-      class:error={adminState.toast.tone === "error"}
-      class:primary={adminState.toast.tone === "success"}
+      class={[
+        "snackbar active",
+        {
+          error: adminState.toast.tone === "error",
+          primary: adminState.toast.tone === "success",
+        },
+      ]}
       role="status"
       aria-live="polite"
     >

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import {
   decryptBoxPayload,
   encryptAdminVault,
@@ -541,5 +541,145 @@ describe("static assets & /u/:id SPA fallback", () => {
     expect(res.headers.get("Cache-Control")).toBe(
       "public, max-age=31536000, immutable",
     );
+  });
+
+  test("短すぎる /u/short は SPA フォールバック対象外として通常の ASSETS へ委譲される", async () => {
+    const { env, assetRequests } = createMockEnv(TEST_ADMIN_TOKEN);
+
+    await handleWorkerRequest(
+      new Request(`${TEST_ORIGIN}/u/short`, { method: "GET" }),
+      env,
+    );
+    expect(assetRequests).toEqual([`${TEST_ORIGIN}/u/short`]);
+  });
+});
+
+describe("pre-unlock /cards/2027.* direct access guard", () => {
+  const BEFORE_UNLOCK_MS = Date.parse("2026-12-31T23:59:59+09:00");
+  const AT_UNLOCK_MS = Date.parse("2027-01-01T00:00:00+09:00");
+
+  test("解禁前の /cards/2027.svg および /cards/2027.avif の未認証アクセスを 403 遮断する", async () => {
+    const dateSpy = spyOn(Date, "now").mockReturnValue(BEFORE_UNLOCK_MS);
+    try {
+      const { env, assetRequests } = createMockEnv(TEST_ADMIN_TOKEN);
+
+      for (const path of ["/cards/2027.svg", "/cards/2027.avif"]) {
+        const res = await handleWorkerRequest(
+          new Request(`${TEST_ORIGIN}${path}`, { method: "GET" }),
+          env,
+        );
+        expect(res.status).toBe(403);
+        expectApiSecurityHeaders(res);
+      }
+      expect(assetRequests).toEqual([]);
+    } finally {
+      dateSpy.mockRestore();
+    }
+  });
+
+  test("解禁前は Bearer または X-Nyl-Admin-Token 認証付きでのみ private, no-store で返す", async () => {
+    const dateSpy = spyOn(Date, "now").mockReturnValue(BEFORE_UNLOCK_MS);
+    try {
+      const { env, assetRequests } = createMockEnv(TEST_ADMIN_TOKEN);
+
+      const bearerRes = await handleWorkerRequest(
+        new Request(`${TEST_ORIGIN}/cards/2027.svg`, {
+          method: "GET",
+          headers: { Authorization: `Bearer ${TEST_ADMIN_TOKEN}` },
+        }),
+        env,
+      );
+      expect(bearerRes.status).toBe(200);
+      expect(bearerRes.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(bearerRes.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      expect(bearerRes.headers.get("Referrer-Policy")).toBe("no-referrer");
+      expect(bearerRes.headers.get("X-Frame-Options")).toBe("DENY");
+
+      const headerRes = await handleWorkerRequest(
+        new Request(`${TEST_ORIGIN}/cards/2027.avif`, {
+          method: "GET",
+          headers: { "X-Nyl-Admin-Token": TEST_ADMIN_TOKEN },
+        }),
+        env,
+      );
+      expect(headerRes.status).toBe(200);
+      expect(headerRes.headers.get("Cache-Control")).toBe("private, no-store");
+      expect(assetRequests).toEqual([
+        `${TEST_ORIGIN}/cards/2027.svg`,
+        `${TEST_ORIGIN}/cards/2027.avif`,
+      ]);
+    } finally {
+      dateSpy.mockRestore();
+    }
+  });
+
+  test("解禁前は不正トークンおよび NYL_ADMIN_TOKEN 未設定・短文字時に 403 Fail-Closed 遮断する", async () => {
+    const dateSpy = spyOn(Date, "now").mockReturnValue(BEFORE_UNLOCK_MS);
+    try {
+      const { env: validEnv, assetRequests: validAssets } =
+        createMockEnv(TEST_ADMIN_TOKEN);
+      const wrongRes = await handleWorkerRequest(
+        new Request(`${TEST_ORIGIN}/cards/2027.svg`, {
+          method: "GET",
+          headers: { Authorization: "Bearer wrong-token-00000000" },
+        }),
+        validEnv,
+      );
+      expect(wrongRes.status).toBe(403);
+      expectApiSecurityHeaders(wrongRes);
+      expect(validAssets).toEqual([]);
+
+      for (const badSecret of [undefined, "", "too-short-15chr"]) {
+        const { env, assetRequests } = createMockEnv(badSecret);
+        const res = await handleWorkerRequest(
+          new Request(`${TEST_ORIGIN}/cards/2027.svg`, {
+            method: "GET",
+            headers: {
+              Authorization: `Bearer ${badSecret || TEST_ADMIN_TOKEN}`,
+            },
+          }),
+          env,
+        );
+        expect(res.status).toBe(403);
+        expectApiSecurityHeaders(res);
+        expect(assetRequests).toEqual([]);
+      }
+    } finally {
+      dateSpy.mockRestore();
+    }
+  });
+
+  test("解禁時刻以降は未認証で取得でき、過去年 /cards/2026.svg は解禁前でも遮断しない", async () => {
+    const beforeSpy = spyOn(Date, "now").mockReturnValue(BEFORE_UNLOCK_MS);
+    try {
+      const { env, assetRequests } = createMockEnv(TEST_ADMIN_TOKEN);
+      const pastRes = await handleWorkerRequest(
+        new Request(`${TEST_ORIGIN}/cards/2026.svg`, { method: "GET" }),
+        env,
+      );
+      expect(pastRes.status).toBe(200);
+      expect(pastRes.headers.get("Cache-Control")).toBe(
+        "public, max-age=31536000, immutable",
+      );
+      expect(assetRequests).toEqual([`${TEST_ORIGIN}/cards/2026.svg`]);
+    } finally {
+      beforeSpy.mockRestore();
+    }
+
+    const afterSpy = spyOn(Date, "now").mockReturnValue(AT_UNLOCK_MS);
+    try {
+      const { env, assetRequests } = createMockEnv(TEST_ADMIN_TOKEN);
+      const unlockedRes = await handleWorkerRequest(
+        new Request(`${TEST_ORIGIN}/cards/2027.svg`, { method: "GET" }),
+        env,
+      );
+      expect(unlockedRes.status).toBe(200);
+      expect(unlockedRes.headers.get("Cache-Control")).toBe(
+        "public, max-age=31536000, immutable",
+      );
+      expect(assetRequests).toEqual([`${TEST_ORIGIN}/cards/2027.svg`]);
+    } finally {
+      afterSpy.mockRestore();
+    }
   });
 });

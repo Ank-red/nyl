@@ -6,7 +6,8 @@ workers_dev = false
 [assets]
 directory = "./dist"
 binding = "ASSETS"
-run_worker_first = ["/api/*", "/u/*"]
+run_worker_first = ["/api/*", "/u/*", "/cards/2027.*"]
+routes = [{ pattern = "nyl.ank.red", custom_domain = true }]
 
 [[kv_namespaces]]
 binding = "NYL_KV"

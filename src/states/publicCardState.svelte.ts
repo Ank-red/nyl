@@ -334,6 +334,9 @@ export class PublicCardState {
   }
 }
 
+/**
+ * 公開年賀状ビュー用の新しい `PublicCardState` インスタンスを生成する。
+ */
 export function createPublicCardState(): PublicCardState {
   return new PublicCardState();
 }

@@ -60,6 +60,8 @@
       <label class="nyl-year-select-wrap">
         <span class="nyl-sr-only">表示する年を選択</span>
         <select
+          id="public-year-select"
+          name="year"
           class="nyl-year-select"
           aria-label="表示する年を選択"
           value={String(cardState.selectedYear)}
@@ -109,8 +111,7 @@
 
     <div class="nyl-card-scene" bind:this={sceneEl}>
       <div
-        class="nyl-card-body"
-        class:flipped={cardState.isFlipped}
+        class={["nyl-card-body", { flipped: cardState.isFlipped }]}
         style:--tilt-x={`${cardState.tiltX}deg`}
         style:--tilt-y={`${cardState.tiltY}deg`}
       >

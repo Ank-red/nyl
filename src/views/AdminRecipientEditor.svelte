@@ -12,15 +12,15 @@
 
   let { originUrl }: Props = $props();
 
+  const recipient = $derived(adminState.selectedRecipient);
+
   const selectedShareUrl = $derived(
-    adminState.getShareUrl(originUrl, adminState.selectedRecipient),
+    adminState.getShareUrl(originUrl, recipient),
   );
 
   const selectedIsSent = $derived(
-    adminState.selectedRecipient
-      ? Boolean(
-          adminState.selectedRecipient.sentYears[String(adminState.targetYear)],
-        )
+    recipient
+      ? Boolean(recipient.sentYears[String(adminState.targetYear)])
       : false,
   );
 
@@ -33,8 +33,7 @@
   }
 </script>
 
-{#if adminState.selectedRecipient}
-  {@const recipient = adminState.selectedRecipient}
+{#if recipient}
   <article class="border round panel-card">
     <div class="panel-header">
       <h2 class="panel-title">宛先編集 ＆ 個別メッセージ</h2>
@@ -45,6 +44,7 @@
       <div class="field label border small">
         <input
           id="edit-recipient-name"
+          name="recipientName"
           type="text"
           placeholder=" "
           value={recipient.recipientName}
@@ -59,6 +59,7 @@
       <div class="field label border small">
         <input
           id="edit-recipient-honorific"
+          name="honorific"
           type="text"
           placeholder=" "
           value={recipient.honorific}
@@ -86,6 +87,8 @@
 
           <label class="switch show-address-switch">
             <input
+              id="edit-show-address"
+              name="showAddress"
               type="checkbox"
               checked={recipient.showAddress}
               aria-label="宛名面に架空住所を表示"
@@ -103,6 +106,7 @@
         <div class="field label border small">
           <input
             id="edit-postal-code"
+            name="postalCode"
             type="text"
             placeholder=" "
             value={recipient.postalCode}
@@ -117,6 +121,7 @@
         <div class="field label border small">
           <input
             id="edit-address-vertical"
+            name="addressVertical"
             type="text"
             placeholder=" "
             value={recipient.addressVertical}
@@ -137,6 +142,8 @@
         </span>
         <label class="checkbox small">
           <input
+            id="edit-year-sent"
+            name="yearSent"
             type="checkbox"
             checked={selectedIsSent}
             onchange={() => adminState.toggleSentYear(recipient.id)}
@@ -149,6 +156,7 @@
         <div class="field label border suffix small">
           <select
             id="edit-card-year"
+            name="cardYear"
             value={String(
               adminState.selectedYearGreeting?.cardYear ??
                 CARD_ARCHIVE[0]?.year ??
@@ -170,6 +178,7 @@
           <div class="field label border small lottery-input">
             <input
               id="edit-lottery-number"
+              name="lotteryNumber"
               type="text"
               placeholder=" "
               value={adminState.selectedYearGreeting?.lotteryNumber ?? ""}
@@ -194,6 +203,7 @@
       <div class="field label border textarea-field">
         <textarea
           id="edit-year-message"
+          name="message"
           rows="4"
           placeholder=" "
           value={adminState.selectedYearGreeting?.message ?? ""}
@@ -207,6 +217,7 @@
       <div class="field label border small">
         <input
           id="edit-admin-note"
+          name="note"
           type="text"
           placeholder=" "
           value={recipient.note ?? ""}
@@ -225,6 +236,7 @@
       <div class="field label border small share-url-field">
         <input
           id="share-url-readonly"
+          name="shareUrl"
           type="text"
           readonly
           placeholder=" "

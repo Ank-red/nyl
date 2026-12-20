@@ -80,6 +80,7 @@
     <div class="field label border small">
       <input
         id="sync-admin-token"
+        name="adminToken"
         type="password"
         autocomplete="off"
         placeholder=" "
@@ -93,6 +94,7 @@
     <div class="field label border small">
       <input
         id="sync-passphrase"
+        name="passphrase"
         type="password"
         autocomplete="off"
         placeholder=" "
@@ -107,6 +109,7 @@
   <div class="field label border small">
     <input
       id="sync-base-url"
+      name="apiBaseUrl"
       type="url"
       placeholder=" "
       bind:value={adminState.apiBaseUrl}
@@ -160,6 +163,8 @@
         <span>JSON 読込</span>
       </button>
       <input
+        id="sync-backup-file"
+        name="backupFile"
         bind:this={fileInputEl}
         type="file"
         accept="application/json,.json"

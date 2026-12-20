@@ -107,8 +107,10 @@
             {#each availableYears as entry (entry.year)}
               <button
                 type="button"
-                class="nyl-year-chip"
-                class:active={entry.year === selectedYear}
+                class={[
+                  "nyl-year-chip",
+                  { active: entry.year === selectedYear },
+                ]}
                 aria-pressed={entry.year === selectedYear}
                 onclick={() => onSelectYear(entry.year)}
               >

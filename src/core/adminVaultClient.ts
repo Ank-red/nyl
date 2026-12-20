@@ -187,19 +187,36 @@ export type FetchLike = (
   init?: RequestInit,
 ) => Promise<Response>;
 
+/** リモート E2EE 台帳取得（`GET /api/admin/vault`）のオプション */
 export interface PullRemoteVaultOptions {
+  /** API ベース URL（空欄・未指定時は同一オリジン） */
   baseUrl?: string;
+  /** 管理者 API トークン（Bearer 認証用） */
   adminToken: string;
+  /** 台帳復号用パスフレーズ */
   passphrase: string;
+  /** テスト用 fetch 互換モック */
   fetchFn?: FetchLike;
 }
 
+/** リモート E2EE 台帳取得の結果（未作成または復号済み台帳） */
 export type PullRemoteVaultResult =
-  | { exists: false; revision: 0; payload: null }
   | {
+      /** リモート台帳が存在しない */
+      exists: false;
+      /** 現在のリビジョン番号（常に 0） */
+      revision: 0;
+      /** 台帳ペイロード（未作成時は null） */
+      payload: null;
+    }
+  | {
+      /** リモート台帳が存在し復号に成功した */
       exists: true;
+      /** 取得したリモートリビジョン番号 */
       revision: number;
+      /** リモート保存日時（ISO-8601） */
       updatedAt: string;
+      /** 検証・復号済みの管理台帳ペイロード */
       payload: AdminVaultPayload;
     };
 
@@ -246,17 +263,27 @@ export async function pullRemoteVault(
   };
 }
 
+/** リモート E2EE 台帳保存（`PUT /api/admin/vault`）のオプション */
 export interface PushRemoteVaultOptions {
+  /** API ベース URL（空欄・未指定時は同一オリジン） */
   baseUrl?: string;
+  /** 管理者 API トークン（Bearer 認証用） */
   adminToken: string;
+  /** 台帳暗号化用パスフレーズ */
   passphrase: string;
+  /** 楽観ロック用の期待リビジョン番号（0 以上） */
   expectedRevision: number;
+  /** 暗号化保存する管理台帳ペイロード */
   payload: AdminVaultPayload;
+  /** テスト用 fetch 互換モック */
   fetchFn?: FetchLike;
 }
 
+/** リモート E2EE 台帳保存の結果 */
 export interface PushRemoteVaultResult {
+  /** 更新後のリビジョン番号 */
   revision: number;
+  /** 更新日時（ISO-8601） */
   updatedAt: string;
 }
 
@@ -328,15 +355,23 @@ export async function pushRemoteVault(
   return { revision, updatedAt };
 }
 
+/** 個別私書箱一括公開（`POST /api/admin/publish`）のオプション */
 export interface PublishAllBoxesOptions {
+  /** API ベース URL（空欄・未指定時は同一オリジン） */
   baseUrl?: string;
+  /** 管理者 API トークン（Bearer 認証用） */
   adminToken: string;
+  /** 暗号化公開する宛先リスト */
   recipients: readonly AdminRecipientEntry[];
+  /** テスト用 fetch 互換モック */
   fetchFn?: FetchLike;
 }
 
+/** 個別私書箱一括公開の結果 */
 export interface PublishAllBoxesResult {
+  /** 公開完了した私書箱件数 */
   publishedCount: number;
+  /** 公開日時（ISO-8601） */
   updatedAt: string;
 }
 
@@ -394,6 +429,55 @@ export async function publishAllBoxes(
   }
 
   return { publishedCount, updatedAt };
+}
+
+/** 認証付きで当年カード静的画像を取得する際のオプション */
+export interface FetchAuthorizedCardBlobOptions {
+  /** API ベース URL（空欄・未指定時は同一オリジン） */
+  baseUrl?: string;
+  /** 管理者 API トークン（Bearer 認証に使用） */
+  adminToken: string;
+  /** 中断制御用の AbortSignal */
+  signal?: AbortSignal;
+  /** テスト用 fetch 互換モック */
+  fetchFn?: FetchLike;
+}
+
+/**
+ * 管理者トークンを付与して解禁前の当年カード画像を取得する。
+ */
+export async function fetchAuthorizedCardBlob(
+  assetPath: string,
+  options: FetchAuthorizedCardBlobOptions,
+): Promise<Blob> {
+  const token = assertAdminToken(options.adminToken);
+  const fetcher = options.fetchFn ?? globalThis.fetch;
+  const normalizedPath = assetPath.startsWith("/")
+    ? assetPath
+    : `/${assetPath}`;
+  const url = `${normalizeBaseUrl(options.baseUrl)}${normalizedPath}`;
+
+  const response = await fetcher(url, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    cache: "no-store",
+    signal: options.signal,
+  });
+
+  if (!response.ok) {
+    const detail = await readErrorMessage(response);
+    throw new AdminApiError(
+      `通信面画像の取得に失敗しました (${response.status}): ${detail}`,
+      response.status,
+      response.status === 401 || response.status === 403
+        ? "UNAUTHORIZED"
+        : "ASSET_FETCH_FAILED",
+    );
+  }
+
+  return response.blob();
 }
 
 /**

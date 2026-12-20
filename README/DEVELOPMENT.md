@@ -26,7 +26,7 @@ bun run preview   # ビルド済みプレビュー
    ```bash
    bunx wrangler secret put NYL_ADMIN_TOKEN
    ```
-3. `wrangler.toml` にカスタムドメイン／ルートを設定し、安定版タグ（`vX.Y.Z`）発行時の `deploy.yml`（Release-Gated Deploy）で本番配備します。開発中の動作確認はローカルまたは `workflow_dispatch`（`preview`）で行います。
+3. `wrangler.toml` にカスタムドメイン／ルートを設定し、安定版タグ（`vX.Y.Z`）発行時の `ci.yml`（Release-Gated Deploy）で本番配備します。開発中の動作確認はローカルまたは `workflow_dispatch`（`preview`）で行います。
 
 ## コミット規約
 

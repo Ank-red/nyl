@@ -2,9 +2,10 @@
  * 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック
  */
 
+import { decryptBoxPayload } from "./boxCrypto.ts";
 import { CARD_ARCHIVE, getCardByYear } from "./cardArchive.ts";
 import { hasForbiddenObjectKey, isPlainRecord } from "./securityGuard.ts";
-import { BOX_AAD_PREFIX, BOX_ID_PATTERN } from "./types.ts";
+import { BOX_ID_PATTERN } from "./types.ts";
 import type {
   DecryptedBoxPayload,
   EncryptedBoxEnvelope,
@@ -34,12 +35,19 @@ export interface UnlockCheckOptions {
 
 /** 元旦カウントダウンの表示パーツ */
 export interface CountdownParts {
+  /** 目標時刻までの残りミリ秒（0 以上） */
   remainingMs: number;
+  /** 残り日数（0 以上） */
   days: number;
+  /** 残り時間（0〜23） */
   hours: number;
+  /** 残り分（0〜59） */
   minutes: number;
+  /** 残り秒（0〜59） */
   seconds: number;
+  /** 残りミリ秒端数（0〜999） */
   milliseconds: number;
+  /** 解禁時刻に到達済みか */
   isReached: boolean;
 }
 
@@ -221,34 +229,6 @@ export function formatCountdownParts(
 }
 
 /**
- * Base64URL 文字列を厳密にデコードして Uint8Array<ArrayBuffer> を返す（不正形式時は null）
- */
-function decodeBase64Url(input: string): Uint8Array<ArrayBuffer> | null {
-  const trimmed = input.trim();
-  if (!trimmed || !/^[A-Za-z0-9_-]+={0,2}$/.test(trimmed)) {
-    return null;
-  }
-
-  const base64 = trimmed.replace(/-/g, "+").replace(/_/g, "/");
-  const mod = base64.length % 4;
-  if (mod === 1) {
-    return null;
-  }
-
-  const padded = mod === 0 ? base64 : base64 + "=".repeat(4 - mod);
-  try {
-    const binary = atob(padded);
-    const bytes = new Uint8Array(new ArrayBuffer(binary.length));
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
-    }
-    return bytes;
-  } catch {
-    return null;
-  }
-}
-
-/**
  * 値が EncryptedBoxEnvelope 契約を満たしているか検査する型ガード
  */
 export function isEncryptedBoxEnvelope(
@@ -318,7 +298,8 @@ function parseDecryptedBoxPayload(value: unknown): DecryptedBoxPayload | null {
 /**
  * 公開私書箱の AES-256-GCM エンベロープをブラウザ内で復号する
  *
- * AAD に `BOX_AAD_PREFIX + boxId` を要求し、鍵不一致・改ざん・形式不正時は例外を投げず `null` を返す。
+ * 暗号検証・AAD 束縛（`BOX_AAD_PREFIX + boxId`）・Base64URL デコードは `boxCrypto.ts` へ共通化している。
+ * 鍵不一致・改ざん・形式不正時は例外を投げず `null` を返す。
  */
 export async function decryptPublicBoxEnvelope(
   boxId: string,
@@ -329,53 +310,13 @@ export async function decryptPublicBoxEnvelope(
     return null;
   }
 
-  const keyBytes = decodeBase64Url(keyBase64Url);
-  const ivBytes = decodeBase64Url(envelope.iv);
-  const ctBytes = decodeBase64Url(envelope.ct);
-
-  // AES-256 (32B) ・GCM IV (12B) ・暗号文 + 16B 認証タグを検証
-  if (
-    !keyBytes ||
-    keyBytes.byteLength !== 32 ||
-    !ivBytes ||
-    ivBytes.byteLength !== 12 ||
-    !ctBytes ||
-    ctBytes.byteLength < 17
-  ) {
-    return null;
-  }
-
   try {
-    const subtle = globalThis.crypto?.subtle;
-    if (!subtle) {
-      return null;
-    }
-
-    const cryptoKey = await subtle.importKey(
-      "raw",
-      keyBytes,
-      { name: "AES-GCM" },
-      false,
-      ["decrypt"],
+    const decrypted = await decryptBoxPayload(
+      boxId,
+      keyBase64Url.trim(),
+      envelope,
     );
-
-    const encodedAad = new TextEncoder().encode(`${BOX_AAD_PREFIX}${boxId}`);
-    const aadBytes = new Uint8Array(new ArrayBuffer(encodedAad.byteLength));
-    aadBytes.set(encodedAad);
-
-    const plainBuffer = await subtle.decrypt(
-      {
-        name: "AES-GCM",
-        iv: ivBytes,
-        additionalData: aadBytes,
-      },
-      cryptoKey,
-      ctBytes,
-    );
-
-    const jsonText = new TextDecoder().decode(plainBuffer);
-    const parsed: unknown = JSON.parse(jsonText);
-    return parseDecryptedBoxPayload(parsed);
+    return parseDecryptedBoxPayload(decrypted);
   } catch {
     return null;
   }

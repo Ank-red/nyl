@@ -1,0 +1,72 @@
+---
+/**
+ * 公開年賀状ページ共通レイアウト（HTML head・OGP 絶対 URL・ベーススタイル）
+ */
+
+const PUBLIC_SITE_ORIGIN = "https://nyl.ank.red";
+/** OGP 画像パス（本番 `ogp.png` 配置時はこの 1 箇所のみ差し替える） */
+const PUBLIC_OGP_IMAGE_PATH = "/ogp.svg";
+const DEFAULT_TITLE = "ANKRED Nyl — await new Year();";
+const DEFAULT_DESCRIPTION = "大切な人へ届けるデジタル年賀状";
+
+interface Props {
+  /** ページタイトル */
+  title?: string;
+  /** ページ概要（meta description / OGP） */
+  description?: string;
+  /** サイトルートからの相対パス（`og:url` / `canonical` 用） */
+  pathname?: string;
+}
+
+const {
+  title = DEFAULT_TITLE,
+  description = DEFAULT_DESCRIPTION,
+  pathname = "/",
+} = Astro.props;
+
+const ogUrl = new URL(pathname, PUBLIC_SITE_ORIGIN).toString();
+const ogImageUrl = new URL(PUBLIC_OGP_IMAGE_PATH, PUBLIC_SITE_ORIGIN).toString();
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="description" content={description} />
+    <link rel="canonical" href={ogUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={ogUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <style is:global>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: #171012;
+        color: #f5efe6;
+      }
+    </style>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>

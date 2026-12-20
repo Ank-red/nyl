@@ -3,23 +3,48 @@
    * 管理画面の年賀状リアルタイムプレビューパネル（宛名面／管理者専用通信面）
    */
 
+  import { fetchAuthorizedCardBlob } from "../core/adminVaultClient.ts";
   import { getCardByYear } from "../core/cardArchive.ts";
   import { normalizePostalCodeDigits } from "../core/fictionalAddress.ts";
+  import { getNewYearUnlockTimestampMs } from "../core/publicCardLogic.ts";
+  import { CURRENT_NEW_YEAR } from "../core/types.ts";
   import type {
     AdminRecipientEntry,
     YearGreetingPayload,
   } from "../core/types.ts";
   import type { PreviewSideMode } from "../states/adminState.svelte.ts";
 
+  const MIN_PREVIEW_TOKEN_LENGTH = 16;
+  const PREVIEW_FETCH_DEBOUNCE_MS = 250;
+
+  type ArtworkPreviewState =
+    | { kind: "direct" }
+    | { kind: "needs_token" }
+    | { kind: "loading" }
+    | { kind: "ready"; blobUrl: string }
+    | { kind: "error"; message: string };
+
   interface Props {
     recipient: AdminRecipientEntry | null;
     greeting: YearGreetingPayload | null;
     targetYear: number;
     side: PreviewSideMode;
+    adminToken?: string;
+    apiBaseUrl?: string;
     onSideChange: (nextSide: PreviewSideMode) => void;
   }
 
-  let { recipient, greeting, targetYear, side, onSideChange }: Props = $props();
+  let {
+    recipient,
+    greeting,
+    targetYear,
+    side,
+    adminToken = "",
+    apiBaseUrl = "",
+    onSideChange,
+  }: Props = $props();
+
+  let artworkState = $state<ArtworkPreviewState>({ kind: "direct" });
 
   const postalDigits = $derived.by(() => {
     const raw = recipient
@@ -29,6 +54,69 @@
   });
 
   const activeCard = $derived(getCardByYear(greeting?.cardYear ?? targetYear));
+
+  $effect(() => {
+    const currentSide = side;
+    const card = activeCard;
+    const trimmedToken = adminToken.trim();
+    const baseUrl = apiBaseUrl;
+
+    const requiresAuthFetch =
+      !import.meta.env.DEV &&
+      card.year === CURRENT_NEW_YEAR &&
+      Date.now() < getNewYearUnlockTimestampMs(CURRENT_NEW_YEAR);
+
+    if (currentSide !== "artwork" || !requiresAuthFetch) {
+      artworkState = { kind: "direct" };
+      return;
+    }
+
+    if (trimmedToken.length < MIN_PREVIEW_TOKEN_LENGTH) {
+      artworkState = { kind: "needs_token" };
+      return;
+    }
+
+    artworkState = { kind: "loading" };
+    const controller = new AbortController();
+    let activeBlobUrl: string | null = null;
+    let disposed = false;
+
+    const timerId = setTimeout(async () => {
+      try {
+        const assetPath = card.avifUrl ?? card.imageUrl;
+        const blob = await fetchAuthorizedCardBlob(assetPath, {
+          baseUrl,
+          adminToken: trimmedToken,
+          signal: controller.signal,
+        });
+        if (disposed) {
+          return;
+        }
+        const blobUrl = URL.createObjectURL(blob);
+        activeBlobUrl = blobUrl;
+        artworkState = { kind: "ready", blobUrl };
+      } catch {
+        if (disposed || controller.signal.aborted) {
+          return;
+        }
+        artworkState = {
+          kind: "error",
+          message:
+            "解禁前の通信面を取得できませんでした。管理者 API トークンを確認してください。",
+        };
+      }
+    }, PREVIEW_FETCH_DEBOUNCE_MS);
+
+    return () => {
+      disposed = true;
+      clearTimeout(timerId);
+      controller.abort();
+      if (activeBlobUrl !== null) {
+        URL.revokeObjectURL(activeBlobUrl);
+        activeBlobUrl = null;
+      }
+    };
+  });
 
   const displayName = $derived(
     recipient?.recipientName.trim() || "（宛名未入力）",
@@ -142,16 +230,35 @@
         </div>
 
         <div class="artwork-frame">
-          <picture>
-            {#if activeCard.avifUrl}
-              <source srcset={activeCard.avifUrl} type="image/avif" />
-            {/if}
+          {#if artworkState.kind === "direct"}
+            <picture>
+              {#if activeCard.avifUrl}
+                <source srcset={activeCard.avifUrl} type="image/avif" />
+              {/if}
+              <img
+                src={activeCard.imageUrl}
+                alt={activeCard.title}
+                class="artwork-image"
+              />
+            </picture>
+          {:else if artworkState.kind === "ready"}
             <img
-              src={activeCard.imageUrl}
+              src={artworkState.blobUrl}
               alt={activeCard.title}
               class="artwork-image"
             />
-          </picture>
+          {:else if artworkState.kind === "loading"}
+            <p class="artwork-status-note">認証付きで通信面を読み込み中です…</p>
+          {:else if artworkState.kind === "needs_token"}
+            <p class="artwork-status-note">
+              解禁前の {activeCard.year} 年カードを本番プレビューするには、「E2EE
+              台帳同期」欄に管理者 API トークン（16 文字以上）を入力してください。
+            </p>
+          {:else}
+            <p class="artwork-status-note artwork-status-error">
+              {artworkState.message}
+            </p>
+          {/if}
         </div>
 
         <div class="artwork-meta">
@@ -477,6 +584,19 @@
     height: 100%;
     object-fit: contain;
     display: block;
+  }
+
+  .artwork-status-note {
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: rgba(250, 245, 239, 0.86);
+  }
+
+  .artwork-status-error {
+    color: #fca5a5;
   }
 
   .artwork-meta {

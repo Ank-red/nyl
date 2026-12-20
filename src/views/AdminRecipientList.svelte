@@ -5,6 +5,7 @@
 
   import { adminState } from "../states/adminState.svelte.ts";
   import type { SentFilterMode } from "../states/adminState.svelte.ts";
+  import type { AdminRecipientEntry } from "../core/types.ts";
 
   interface Props {
     originUrl: string;
@@ -15,6 +16,10 @@
   function handleFilterChange(event: Event): void {
     const select = event.currentTarget as HTMLSelectElement;
     adminState.sentFilter = select.value as SentFilterMode;
+  }
+
+  function isRecipientSent(entry: AdminRecipientEntry): boolean {
+    return Boolean(entry.sentYears[String(adminState.targetYear)]);
   }
 </script>
 
@@ -36,6 +41,7 @@
       <i>search</i>
       <input
         id="recipient-search"
+        name="searchQuery"
         type="search"
         placeholder=" "
         bind:value={adminState.searchQuery}
@@ -46,6 +52,7 @@
     <div class="field label border suffix small status-filter-field">
       <select
         id="recipient-sent-filter"
+        name="sentFilter"
         value={adminState.sentFilter}
         onchange={handleFilterChange}
       >
@@ -69,15 +76,18 @@
   {:else}
     <ul class="recipient-list" aria-label="宛先一覧">
       {#each adminState.filteredRecipients as entry (entry.id)}
-        {@const isSelected = adminState.selectedRecipientId === entry.id}
-        {@const isSent = Boolean(
-          entry.sentYears[String(adminState.targetYear)],
-        )}
-        <li class="recipient-row" class:is-selected={isSelected}>
+        <li
+          class={[
+            "recipient-row",
+            { "is-selected": adminState.selectedRecipientId === entry.id },
+          ]}
+        >
           <label class="checkbox small sent-checkbox">
             <input
+              id={`recipient-sent-${entry.id}`}
+              name={`sent-${entry.id}`}
               type="checkbox"
-              checked={isSent}
+              checked={isRecipientSent(entry)}
               aria-label={`${entry.recipientName || entry.id} の ${adminState.targetYear} 年送付済み切替`}
               onchange={() => adminState.toggleSentYear(entry.id)}
             />
@@ -87,7 +97,9 @@
           <button
             type="button"
             class="recipient-select-btn transparent"
-            aria-current={isSelected ? "true" : undefined}
+            aria-current={adminState.selectedRecipientId === entry.id
+              ? "true"
+              : undefined}
             onclick={() => adminState.selectRecipient(entry.id)}
           >
             <span class="recipient-item-main">
@@ -98,8 +110,13 @@
                 〒{entry.postalCode} ／ ID: {entry.id}
               </span>
             </span>
-            <span class="sent-pill" class:sent-pill-done={isSent}>
-              {isSent ? "送付済" : "未送付"}
+            <span
+              class={[
+                "sent-pill",
+                { "sent-pill-done": isRecipientSent(entry) },
+              ]}
+            >
+              {isRecipientSent(entry) ? "送付済" : "未送付"}
             </span>
           </button>
 

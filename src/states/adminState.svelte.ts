@@ -16,8 +16,8 @@ import {
   executePublishAllBoxes,
   executePullRemoteVault,
   executePushRemoteVault,
-} from "../core/adminSyncOps.ts";
-import type { SyncStatusKind } from "../core/adminSyncOps.ts";
+} from "../core/adminSyncService.ts";
+import type { SyncStatusKind } from "../core/adminSyncService.ts";
 import {
   buildRecipientShareUrl,
   buildShareGreetingText,

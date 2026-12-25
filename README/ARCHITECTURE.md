@@ -14,7 +14,7 @@
 | `root`       | `astro.config.mjs`                     |   57 | —                                                                                                    |
 | `cloudflare` | `cloudflare/worker.ts`                 |  611 | Cloudflare Worker API エントリポイント（私書箱配信・Fail-Closed 管理 API・セキュリティヘッダー付与） |
 | `src/core`   | `src/core/adminDb.ts`                  |  410 | 管理台帳のローカル永続化（IndexedDB／フォールバック）と厳格スキーマ検証・JSON バックアップ           |
-| `src/core`   | `src/core/adminSyncOps.ts`             |  262 | 管理画面 `/admin` のリモート E2EE 台帳同期・個別私書箱一括公開オーケストレーション                   |
+| `src/core`   | `src/core/adminSyncService.ts`         |  262 | 管理画面 `/admin` のリモート E2EE 台帳同期・個別私書箱一括公開オーケストレーション                   |
 | `src/core`   | `src/core/adminVaultClient.ts`         |  513 | 管理画面と Cloudflare Workers API 間の E2EE 台帳同期・一括公開・共有 URL 生成クライアント            |
 | `src/core`   | `src/core/boxCrypto.ts`                |  446 | 私書箱および管理台帳の Web Crypto AES-256-GCM／PBKDF2 暗号化・復号・定数時間認証                     |
 | `src/core`   | `src/core/cardArchive.ts`              |  116 | 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容）                           |
@@ -36,7 +36,7 @@ flowchart LR
   n_astro_config_mjs["astro.config.mjs"]
   n_cloudflare_worker_ts["cloudflare/worker.ts"]
   n_src_core_adminDb_ts["src/core/adminDb.ts"]
-  n_src_core_adminSyncOps_ts["src/core/adminSyncOps.ts"]
+  n_src_core_adminSyncService_ts["src/core/adminSyncService.ts"]
   n_src_core_adminVaultClient_ts["src/core/adminVaultClient.ts"]
   n_src_core_boxCrypto_ts["src/core/boxCrypto.ts"]
   n_src_core_cardArchive_ts["src/core/cardArchive.ts"]
@@ -54,8 +54,8 @@ flowchart LR
   n_cloudflare_worker_ts --> n_src_core_types_ts
   n_src_core_adminDb_ts --> n_src_core_securityGuard_ts
   n_src_core_adminDb_ts --> n_src_core_types_ts
-  n_src_core_adminSyncOps_ts --> n_src_core_adminVaultClient_ts
-  n_src_core_adminSyncOps_ts --> n_src_core_types_ts
+  n_src_core_adminSyncService_ts --> n_src_core_adminVaultClient_ts
+  n_src_core_adminSyncService_ts --> n_src_core_types_ts
   n_src_core_adminVaultClient_ts --> n_src_core_adminDb_ts
   n_src_core_adminVaultClient_ts --> n_src_core_boxCrypto_ts
   n_src_core_adminVaultClient_ts --> n_src_core_types_ts
@@ -69,7 +69,7 @@ flowchart LR
   n_src_core_publicCardLogic_ts --> n_src_core_securityGuard_ts
   n_src_core_publicCardLogic_ts --> n_src_core_types_ts
   n_src_states_adminState_svelte_ts --> n_src_core_adminDb_ts
-  n_src_states_adminState_svelte_ts --> n_src_core_adminSyncOps_ts
+  n_src_states_adminState_svelte_ts --> n_src_core_adminSyncService_ts
   n_src_states_adminState_svelte_ts --> n_src_core_adminVaultClient_ts
   n_src_states_adminState_svelte_ts --> n_src_core_cardArchive_ts
   n_src_states_adminState_svelte_ts --> n_src_core_fictionalAddress_ts
@@ -83,11 +83,11 @@ flowchart LR
 
 | 種別                  | 型名                             | ファイル                          | 説明                                                                               |
 | :-------------------- | :------------------------------- | :-------------------------------- | :--------------------------------------------------------------------------------- |
-| `type`                | `SyncStatusKind`                 | `src/core/adminSyncOps.ts`        | リモート E2EE 同期ステータス                                                       |
-| `interface`           | `AdminSyncConnection`            | `src/core/adminSyncOps.ts`        | 同期 API 接続に必要な認証情報（メモリのみ保持・永続化禁止）                        |
-| `discriminated-union` | `PullSyncOutcome`                | `src/core/adminSyncOps.ts`        | リモート台帳取得（Pull）の結果                                                     |
-| `discriminated-union` | `PushSyncOutcome`                | `src/core/adminSyncOps.ts`        | リモート台帳保存（Push）の結果                                                     |
-| `discriminated-union` | `PublishSyncOutcome`             | `src/core/adminSyncOps.ts`        | 個別私書箱一括公開（Publish）の結果                                                |
+| `type`                | `SyncStatusKind`                 | `src/core/adminSyncService.ts`    | リモート E2EE 同期ステータス                                                       |
+| `interface`           | `AdminSyncConnection`            | `src/core/adminSyncService.ts`    | 同期 API 接続に必要な認証情報（メモリのみ保持・永続化禁止）                        |
+| `discriminated-union` | `PullSyncOutcome`                | `src/core/adminSyncService.ts`    | リモート台帳取得（Pull）の結果                                                     |
+| `discriminated-union` | `PushSyncOutcome`                | `src/core/adminSyncService.ts`    | リモート台帳保存（Push）の結果                                                     |
+| `discriminated-union` | `PublishSyncOutcome`             | `src/core/adminSyncService.ts`    | 個別私書箱一括公開（Publish）の結果                                                |
 | `type`                | `FetchLike`                      | `src/core/adminVaultClient.ts`    | `fetch` 互換の最小関数型（テスト時のモック注入用）                                 |
 | `interface`           | `PullRemoteVaultOptions`         | `src/core/adminVaultClient.ts`    | リモート E2EE 台帳取得（`GET /api/admin/vault`）のオプション                       |
 | `type`                | `PullRemoteVaultResult`          | `src/core/adminVaultClient.ts`    | リモート E2EE 台帳取得の結果（未作成または復号済み台帳）                           |
@@ -130,11 +130,11 @@ flowchart LR
 | `function` | `export function parseAdminBackupJson(rawJson: string): AdminVaultPayload`                                                                                                                                | `src/core/adminDb.ts`                  | JSON バックアップ文字列を 5MB 上限・厳格スキーマ検証付きで復元する。                                        |
 | `function` | `export async function loadLocalAdminVault(): Promise<AdminVaultPayload \| null>`                                                                                                                         | `src/core/adminDb.ts`                  | ブラウザの IndexedDB（不在時は localStorage / メモリ）からローカル管理台帳を読み込む。                      |
 | `function` | `export async function saveLocalAdminVault( payload: AdminVaultPayload, ): Promise<void>`                                                                                                                 | `src/core/adminDb.ts`                  | ローカル管理台帳をプレーンオブジェクトへ検証・クローンした上で IndexedDB へ保存する。                       |
-| `function` | `export async function executePullRemoteVault( connection: AdminSyncConnection, ): Promise<PullSyncOutcome>`                                                                                              | `src/core/adminSyncOps.ts`             | リモート E2EE 管理台帳を取得・復号し、UI 反映用の結果モデルを返す。                                         |
-| `function` | `export async function executePushRemoteVault( connection: AdminSyncConnection, expectedRevision: number, payload: AdminVaultPayload, ): Promise<PushSyncOutcome>`                                        | `src/core/adminSyncOps.ts`             | 管理台帳をゼロ知識暗号化してリモート保存し、楽観ロック競合を含む結果モデルを返す。                          |
-| `function` | `export async function executePublishAllBoxes( connection: Pick<AdminSyncConnection, "baseUrl" \| "adminToken" \| "fetchFn">, recipients: readonly AdminRecipientEntry[], ): Promise<PublishSyncOutcome>` | `src/core/adminSyncOps.ts`             | 全宛先の公開用私書箱を毎回新規 IV で暗号化して一括公開し、結果モデルを返す。                                |
-| `function` | `export async function copyTextToClipboard(text: string): Promise<boolean>`                                                                                                                               | `src/core/adminSyncOps.ts`             | ブラウザの Clipboard API を用いてテキストを安全にコピーする。                                               |
-| `function` | `export function collectUsedPostalCodes( recipients: readonly AdminRecipientEntry[], extraExclude?: string, ): Set<string>`                                                                               | `src/core/adminSyncOps.ts`             | 既存の宛先一覧と除外郵便番号から使用済み架空郵便番号集合を集計する。                                        |
+| `function` | `export async function executePullRemoteVault( connection: AdminSyncConnection, ): Promise<PullSyncOutcome>`                                                                                              | `src/core/adminSyncService.ts`         | リモート E2EE 管理台帳を取得・復号し、UI 反映用の結果モデルを返す。                                         |
+| `function` | `export async function executePushRemoteVault( connection: AdminSyncConnection, expectedRevision: number, payload: AdminVaultPayload, ): Promise<PushSyncOutcome>`                                        | `src/core/adminSyncService.ts`         | 管理台帳をゼロ知識暗号化してリモート保存し、楽観ロック競合を含む結果モデルを返す。                          |
+| `function` | `export async function executePublishAllBoxes( connection: Pick<AdminSyncConnection, "baseUrl" \| "adminToken" \| "fetchFn">, recipients: readonly AdminRecipientEntry[], ): Promise<PublishSyncOutcome>` | `src/core/adminSyncService.ts`         | 全宛先の公開用私書箱を毎回新規 IV で暗号化して一括公開し、結果モデルを返す。                                |
+| `function` | `export async function copyTextToClipboard(text: string): Promise<boolean>`                                                                                                                               | `src/core/adminSyncService.ts`         | ブラウザの Clipboard API を用いてテキストを安全にコピーする。                                               |
+| `function` | `export function collectUsedPostalCodes( recipients: readonly AdminRecipientEntry[], extraExclude?: string, ): Set<string>`                                                                               | `src/core/adminSyncService.ts`         | 既存の宛先一覧と除外郵便番号から使用済み架空郵便番号集合を集計する。                                        |
 | `function` | `export async function encryptVaultForRemote( passphrase: string, payload: AdminVaultPayload, ): Promise<Omit<EncryptedVaultEnvelope, "revision">>`                                                       | `src/core/adminVaultClient.ts`         | 管理台帳を PBKDF2-HMAC-SHA-256（210,000 回）＋ AES-256-GCM でゼロ知識暗号化する。                           |
 | `function` | `export async function decryptVaultFromRemote( passphrase: string, envelope: EncryptedVaultEnvelope \| Omit<EncryptedVaultEnvelope, "revision">, ): Promise<AdminVaultPayload>`                           | `src/core/adminVaultClient.ts`         | 暗号化済み管理台帳エンベロープをパスフレーズで復号し、厳格スキーマ検証済み台帳を返す。                      |
 | `function` | `export async function buildPublishBoxesRequest( recipients: readonly AdminRecipientEntry[], ): Promise<PublishBoxesRequest>`                                                                             | `src/core/adminVaultClient.ts`         | 全宛先を一括公開 API (`POST /api/admin/publish`) 用リクエストへ変換する。                                   |

@@ -1,6 +1,6 @@
 # ANKRED Nyl 固有コーディング規約
 
-共通規約は `../ankred-handler-one/standards/common.md` および `../ankred-handler-one/standards/stack-svelte-ts.md`（ローカル並列配置時のみ参照）を正本とする。
+共通規約は `../ankred-handler-one/README/common.md` および `../ankred-handler-one/README/web-svelte.md`（ローカル並列配置時のみ参照）を正本とする。
 
 ## ディレクトリ責務
 

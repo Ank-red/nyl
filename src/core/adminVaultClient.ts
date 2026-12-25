@@ -5,7 +5,6 @@
 import { validateAdminVaultPayload } from "./adminDb.ts";
 import {
   base64UrlToBytes,
-  bytesToBase64Url,
   decryptAdminVault,
   encryptAdminVault,
   encryptBoxPayload,
@@ -22,7 +21,7 @@ import type {
   YearGreetingPayload,
 } from "./types.ts";
 
-export { base64UrlToBytes, bytesToBase64Url };
+export { base64UrlToBytes };
 
 /** 管理 API 呼び出し時の HTTP / 業務エラー */
 export class AdminApiError extends Error {
@@ -89,9 +88,7 @@ export async function decryptVaultFromRemote(
  * 管理者レコードから公開私書箱用の最小ペイロードのみを抽出する。
  * `note`・`sentYears`・`keyBase64Url` 等の管理情報は絶対に含めない。
  */
-export function toPublicBoxPayload(
-  entry: AdminRecipientEntry,
-): DecryptedBoxPayload {
+function toPublicBoxPayload(entry: AdminRecipientEntry): DecryptedBoxPayload {
   const years: Record<string, YearGreetingPayload> = {};
   for (const [yearKey, item] of Object.entries(entry.years)) {
     years[yearKey] = {
@@ -116,7 +113,7 @@ export function toPublicBoxPayload(
  * 1 宛先分の公開私書箱ペイロードを AES-256-GCM で暗号化する。
  * 暗号処理本体は `boxCrypto.ts` へ一本化している。
  */
-export async function encryptBoxForRecipient(
+async function encryptBoxForRecipient(
   entry: AdminRecipientEntry,
 ): Promise<EncryptedBoxEnvelope> {
   return encryptBoxPayload(

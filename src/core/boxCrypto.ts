@@ -2,6 +2,7 @@
  * 私書箱および管理台帳の Web Crypto AES-256-GCM／PBKDF2 暗号化・復号・定数時間認証
  */
 
+import { constantTimeEqual } from "@ankred/toolkit-dev/crypto";
 import {
   base64UrlToBytes,
   bytesToBase64Url,
@@ -440,9 +441,5 @@ export async function verifyBearerTokenConstantTime(
     return false;
   }
 
-  let diff = 0;
-  for (let i = 0; i < 32; i += 1) {
-    diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
-  }
-  return diff === 0;
+  return constantTimeEqual(a, b);
 }

@@ -132,23 +132,16 @@ function replaceInlineSafeSvgImages(
     }
 
     if (ch === "!" && line[i + 1] === "[") {
-      const closeBracket = findClosingBracket(line, i + 1);
-      if (closeBracket !== -1 && line[closeBracket + 1] === "(") {
-        const destEnd = line.indexOf(")", closeBracket + 2);
-        if (destEnd !== -1) {
-          const inner = line.slice(closeBracket + 2, destEnd);
-          const urlMatch =
-            /^\s*([^\s)]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*)$/.exec(inner);
-          const rawUrl = urlMatch?.[1] ?? "";
-          const titleTail = urlMatch?.[2] ?? "";
-          if (SAFE_BASE64_SVG_DATA_URI_RE.test(rawUrl)) {
-            const idx = assets.length;
-            assets.push(rawUrl);
-            out += `${line.slice(i, closeBracket + 2)}https://${placeholderHost}/${idx}${titleTail})`;
-            i = destEnd + 1;
-            continue;
-          }
-        }
+      const extracted = tryReplaceSvgDataUriImage(
+        line,
+        i,
+        placeholderHost,
+        assets,
+      );
+      if (extracted) {
+        out += extracted.replacement;
+        i = extracted.nextIndex;
+        continue;
       }
     }
 
@@ -157,6 +150,29 @@ function replaceInlineSafeSvgImages(
   }
 
   return out;
+}
+
+function tryReplaceSvgDataUriImage(
+  line: string,
+  startIdx: number,
+  placeholderHost: string,
+  assets: string[],
+): { replacement: string; nextIndex: number } | null {
+  const closeBracket = findClosingBracket(line, startIdx + 1);
+  if (closeBracket === -1 || line[closeBracket + 1] !== "(") return null;
+  const destEnd = line.indexOf(")", closeBracket + 2);
+  if (destEnd === -1) return null;
+  const inner = line.slice(closeBracket + 2, destEnd);
+  const urlMatch = /^\s*([^\s)]+)((?:\s+(?:"[^"]*"|'[^']*'))?\s*)$/.exec(inner);
+  const rawUrl = urlMatch?.[1] ?? "";
+  if (!SAFE_BASE64_SVG_DATA_URI_RE.test(rawUrl)) return null;
+  const titleTail = urlMatch?.[2] ?? "";
+  const idx = assets.length;
+  assets.push(rawUrl);
+  return {
+    replacement: `${line.slice(startIdx, closeBracket + 2)}https://${placeholderHost}/${idx}${titleTail})`,
+    nextIndex: destEnd + 1,
+  };
 }
 
 function findClosingBracket(line: string, openIdx: number): number {

@@ -15,13 +15,13 @@ import type {
 } from "./types.ts";
 
 /** 管理画面 IndexedDB のデータベース名 */
-export const ADMIN_DB_NAME = "ankred-nyl-admin";
+const ADMIN_DB_NAME = "ankred-nyl-admin";
 
 /** 管理画面 IndexedDB のオブジェクトストア名 */
-export const ADMIN_STORE_NAME = "vault_store";
+const ADMIN_STORE_NAME = "vault_store";
 
 /** 管理画面 IndexedDB の台帳レコードキー */
-export const ADMIN_VAULT_KEY = "local_vault";
+const ADMIN_VAULT_KEY = "local_vault";
 
 /** JSON バックアップの最大許容サイズ（5MB） */
 export const MAX_ADMIN_BACKUP_BYTES = 5 * 1024 * 1024;

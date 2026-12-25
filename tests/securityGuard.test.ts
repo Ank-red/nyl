@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
+import { createProxyTrapMock } from "@ankred/toolkit-dev/testing";
 import {
   parseAdminBackupJson,
   saveLocalAdminVault,
@@ -32,25 +33,8 @@ import type {
   EncryptedBoxEnvelope,
 } from "../src/core/types.ts";
 
-/** 擬似 Svelte 5 `$state` Proxy を生成し、生のまま `structuredClone` に渡された場合に例外化する軽量ヘルパー */
-function wrapWithReactiveProxy<T extends object>(target: T): T {
-  const handler: ProxyHandler<object> = {
-    get(obj, prop, receiver) {
-      const value = Reflect.get(obj, prop, receiver);
-      if (value !== null && typeof value === "object") {
-        return wrapWithReactiveProxy(value);
-      }
-      return value;
-    },
-    ownKeys(obj) {
-      return Reflect.ownKeys(obj);
-    },
-    getOwnPropertyDescriptor(obj, prop) {
-      return Reflect.getOwnPropertyDescriptor(obj, prop);
-    },
-  };
-  return new Proxy(target, handler) as T;
-}
+/** 擬似 Svelte 5 `$state` Proxy（`@ankred/toolkit-dev/testing` へ委譲） */
+const wrapWithReactiveProxy = createProxyTrapMock;
 
 function createValidBoxPayload(): DecryptedBoxPayload {
   return {

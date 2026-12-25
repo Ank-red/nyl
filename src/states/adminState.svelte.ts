@@ -16,8 +16,8 @@ import {
   executePublishAllBoxes,
   executePullRemoteVault,
   executePushRemoteVault,
-} from "../core/adminSyncOps.ts";
-import type { SyncStatusKind } from "../core/adminSyncOps.ts";
+} from "../core/adminSyncService.ts";
+import type { SyncStatusKind } from "../core/adminSyncService.ts";
 import {
   buildRecipientShareUrl,
   buildShareGreetingText,
@@ -41,8 +41,6 @@ export type SentFilterMode = "all" | "unsent" | "sent";
 
 /** プレビュー表裏モード */
 export type PreviewSideMode = "address" | "artwork";
-
-export type { SyncStatusKind };
 
 /** トースト通知モデル */
 export interface AdminToastState {
@@ -82,7 +80,7 @@ const DEFAULT_GREETING_MESSAGE =
  * `/admin` 管理画面の Svelte 5 Runes 状態管理クラス。
  * 永続化・バックアップ・リモート送信前には必ず `structuredClone($state.snapshot(...))` を通す。
  */
-export class AdminDashboardState {
+class AdminDashboardState {
   vault = $state<AdminVaultPayload>(createEmptyAdminVault(CURRENT_NEW_YEAR));
   selectedRecipientId = $state<string | null>(null);
   searchQuery = $state("");

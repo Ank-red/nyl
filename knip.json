@@ -1,0 +1,14 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "src/pages/**/*.{astro,ts}",
+    "src/layouts/**/*.{astro,ts}",
+    "tests/**/*.test.ts"
+  ],
+  "project": ["src/**/*.{ts,svelte,astro}", "tests/**/*.ts"],
+  "ignoreDependencies": ["wrangler", "vite", "svelte-check"],
+  "ignoreExportsUsedInFile": {
+    "interface": true,
+    "type": true
+  }
+}

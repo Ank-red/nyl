@@ -26,7 +26,8 @@
     "dev": "bun --bun astro dev",
     "build": "bun --bun astro build",
     "preview": "bun --bun astro preview",
-    "check": "bun --bun svelte-check --tsconfig ./tsconfig.json --fail-on-warnings --compiler-warnings \"class_directive_deprecated:ignore,const_tag_deprecated:ignore\" && bun check --no-script && bunx knip && bun fmt && ank-verify",
+    "fmt": "ank-fmt",
+    "check": "ank-check",
     "test": "bun test",
     "changelog": "ank-changelog",
     "release": "ank-release"
@@ -43,7 +44,7 @@
     "svelte": "^5.63.0"
   },
   "devDependencies": {
-    "@ankred/toolkit-dev": "^1.4.1",
+    "@ankred/toolkit-dev": "^1.5.0",
     "@tsconfig/svelte": "^5.0.9",
     "@types/bun": "^1.5.0",
     "knip": "^6.58.0",

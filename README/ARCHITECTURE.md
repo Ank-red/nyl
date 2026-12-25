@@ -5,7 +5,7 @@
 ## 1. 戦区サマリー & レイヤー別モジュール一覧
 
 - 解析対象モジュール数: **15**
-- 総行数: **4,530** 行
+- 総行数: **4,546** 行
 - 800 行超ファイル数: **0**
 - doc 未記載の公開要素数: **0**
 
@@ -20,7 +20,7 @@
 | `src/core`   | `src/core/cardArchive.ts`              |  116 | 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容）                           |
 | `src/core`   | `src/core/fictionalAddress.ts`         |  299 | 固有架空住所・郵便番号・私書箱 ID・共有鍵・お年玉番号の CSPRNG 生成ヘルパー                          |
 | `src/core`   | `src/core/publicCardLogic.ts`          |  420 | 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック                 |
-| `src/core`   | `src/core/readmeSafeHtml.ts`           |  214 | `@ankred/toolkit-dev/readme` へ委譲する案内用 Markdown 安全 HTML 変換・URL サニタイズ                |
+| `src/core`   | `src/core/readmeSafeHtml.ts`           |  230 | `@ankred/toolkit-dev/readme` へ委譲する案内用 Markdown 安全 HTML 変換・URL サニタイズ                |
 | `src/core`   | `src/core/securityGuard.ts`            |   67 | 未知データ検証・プロトタイプ汚染防御・Base64URL 変換の共通セキュリティ補助                           |
 | `src/core`   | `src/core/types.ts`                    |  171 | ANKRED Nyl 共通型・暗号・API 境界契約（全小隊共通正本）                                              |
 | `src`        | `src/env.d.ts`                         |    6 | —                                                                                                    |
@@ -81,43 +81,45 @@ flowchart LR
 
 ## 3. 公開型・Discriminated Union・Rust 型カタログ
 
-| 種別                  | 型名                             | ファイル                          | 説明                                                                               |
-| :-------------------- | :------------------------------- | :-------------------------------- | :--------------------------------------------------------------------------------- |
-| `type`                | `SyncStatusKind`                 | `src/core/adminSyncService.ts`    | リモート E2EE 同期ステータス                                                       |
-| `interface`           | `AdminSyncConnection`            | `src/core/adminSyncService.ts`    | 同期 API 接続に必要な認証情報（メモリのみ保持・永続化禁止）                        |
-| `discriminated-union` | `PullSyncOutcome`                | `src/core/adminSyncService.ts`    | リモート台帳取得（Pull）の結果                                                     |
-| `discriminated-union` | `PushSyncOutcome`                | `src/core/adminSyncService.ts`    | リモート台帳保存（Push）の結果                                                     |
-| `discriminated-union` | `PublishSyncOutcome`             | `src/core/adminSyncService.ts`    | 個別私書箱一括公開（Publish）の結果                                                |
-| `type`                | `FetchLike`                      | `src/core/adminVaultClient.ts`    | `fetch` 互換の最小関数型（テスト時のモック注入用）                                 |
-| `interface`           | `PullRemoteVaultOptions`         | `src/core/adminVaultClient.ts`    | リモート E2EE 台帳取得（`GET /api/admin/vault`）のオプション                       |
-| `type`                | `PullRemoteVaultResult`          | `src/core/adminVaultClient.ts`    | リモート E2EE 台帳取得の結果（未作成または復号済み台帳）                           |
-| `interface`           | `PushRemoteVaultOptions`         | `src/core/adminVaultClient.ts`    | リモート E2EE 台帳保存（`PUT /api/admin/vault`）のオプション                       |
-| `interface`           | `PushRemoteVaultResult`          | `src/core/adminVaultClient.ts`    | リモート E2EE 台帳保存の結果                                                       |
-| `interface`           | `PublishAllBoxesOptions`         | `src/core/adminVaultClient.ts`    | 個別私書箱一括公開（`POST /api/admin/publish`）のオプション                        |
-| `interface`           | `PublishAllBoxesResult`          | `src/core/adminVaultClient.ts`    | 個別私書箱一括公開の結果                                                           |
-| `interface`           | `FetchAuthorizedCardBlobOptions` | `src/core/adminVaultClient.ts`    | 認証付きで当年カード静的画像を取得する際のオプション                               |
-| `interface`           | `ParsedCardRoute`                | `src/core/publicCardLogic.ts`     | URL パス・クエリ・フラグメントから抽出した公開カードルート情報                     |
-| `interface`           | `UnlockCheckOptions`             | `src/core/publicCardLogic.ts`     | 元旦解禁判定オプション                                                             |
-| `interface`           | `CountdownParts`                 | `src/core/publicCardLogic.ts`     | 元旦カウントダウンの表示パーツ                                                     |
-| `interface`           | `EncryptedBoxEnvelope`           | `src/core/types.ts`               | KV へ保存する個別私書箱の AES-256-GCM 暗号化エンベロープ                           |
-| `interface`           | `YearGreetingPayload`            | `src/core/types.ts`               | 1 年分の年賀状挨拶データ                                                           |
-| `interface`           | `RecipientCardFields`            | `src/core/types.ts`               | 公開私書箱・管理台帳で共通利用する宛名・架空住所・年別挨拶の基底フィールド         |
-| `interface`           | `DecryptedBoxPayload`            | `src/core/types.ts`               | `#<KEY>` で復号された私書箱の中身（複数年のデータを保持し同一 URL を永続利用可能） |
-| `interface`           | `EncryptedVaultEnvelope`         | `src/core/types.ts`               | ゼロ知識 E2EE 管理台帳エンベロープ（`/api/admin/vault` 保存形式）                  |
-| `interface`           | `FictionalAddress`               | `src/core/types.ts`               | 固有架空住所ジェネレータの生成結果                                                 |
-| `interface`           | `AdminRecipientEntry`            | `src/core/types.ts`               | 管理画面で扱う 1 宛先レコード                                                      |
-| `interface`           | `AdminVaultPayload`              | `src/core/types.ts`               | 管理画面台帳全体（IndexedDB および E2EE Vault に保存するペイロード）               |
-| `type`                | `GetVaultResponse`               | `src/core/types.ts`               | `GET /api/admin/vault` レスポンス                                                  |
-| `interface`           | `PutVaultRequest`                | `src/core/types.ts`               | `PUT /api/admin/vault` リクエスト                                                  |
-| `interface`           | `PublishBoxesRequest`            | `src/core/types.ts`               | `POST /api/admin/publish` リクエスト                                               |
-| `interface`           | `CardArchiveEntry`               | `src/core/types.ts`               | 歴代年賀状アーカイブの 1 年分メタデータ（欠番年を許容）                            |
-| `interface`           | `OmikujiResult`                  | `src/core/types.ts`               | 新春おみくじ結果                                                                   |
-| `interface`           | `KvNamespaceLike`                | `src/core/types.ts`               | Cloudflare Workers KV 互換最小インタフェース（テスト用モック兼用）                 |
-| `interface`           | `AssetsBindingLike`              | `src/core/types.ts`               | Cloudflare Workers Static Assets バインディング互換最小インタフェース              |
-| `interface`           | `WorkerEnv`                      | `src/core/types.ts`               | Cloudflare Worker 実行環境バインディング                                           |
-| `type`                | `SentFilterMode`                 | `src/states/adminState.svelte.ts` | 宛先一覧の送付済みフィルタ種別                                                     |
-| `type`                | `PreviewSideMode`                | `src/states/adminState.svelte.ts` | プレビュー表裏モード                                                               |
-| `interface`           | `AdminToastState`                | `src/states/adminState.svelte.ts` | トースト通知モデル                                                                 |
+| 種別                  | 型名                             | ファイル                               | 説明                                                                               |
+| :-------------------- | :------------------------------- | :------------------------------------- | :--------------------------------------------------------------------------------- |
+| `type`                | `SyncStatusKind`                 | `src/core/adminSyncService.ts`         | リモート E2EE 同期ステータス                                                       |
+| `interface`           | `AdminSyncConnection`            | `src/core/adminSyncService.ts`         | 同期 API 接続に必要な認証情報（メモリのみ保持・永続化禁止）                        |
+| `discriminated-union` | `PullSyncOutcome`                | `src/core/adminSyncService.ts`         | リモート台帳取得（Pull）の結果                                                     |
+| `discriminated-union` | `PushSyncOutcome`                | `src/core/adminSyncService.ts`         | リモート台帳保存（Push）の結果                                                     |
+| `discriminated-union` | `PublishSyncOutcome`             | `src/core/adminSyncService.ts`         | 個別私書箱一括公開（Publish）の結果                                                |
+| `class`               | `AdminApiError`                  | `src/core/adminVaultClient.ts`         | 管理 API 呼び出し時の HTTP / 業務エラー                                            |
+| `type`                | `FetchLike`                      | `src/core/adminVaultClient.ts`         | `fetch` 互換の最小関数型（テスト時のモック注入用）                                 |
+| `interface`           | `PullRemoteVaultOptions`         | `src/core/adminVaultClient.ts`         | リモート E2EE 台帳取得（`GET /api/admin/vault`）のオプション                       |
+| `type`                | `PullRemoteVaultResult`          | `src/core/adminVaultClient.ts`         | リモート E2EE 台帳取得の結果（未作成または復号済み台帳）                           |
+| `interface`           | `PushRemoteVaultOptions`         | `src/core/adminVaultClient.ts`         | リモート E2EE 台帳保存（`PUT /api/admin/vault`）のオプション                       |
+| `interface`           | `PushRemoteVaultResult`          | `src/core/adminVaultClient.ts`         | リモート E2EE 台帳保存の結果                                                       |
+| `interface`           | `PublishAllBoxesOptions`         | `src/core/adminVaultClient.ts`         | 個別私書箱一括公開（`POST /api/admin/publish`）のオプション                        |
+| `interface`           | `PublishAllBoxesResult`          | `src/core/adminVaultClient.ts`         | 個別私書箱一括公開の結果                                                           |
+| `interface`           | `FetchAuthorizedCardBlobOptions` | `src/core/adminVaultClient.ts`         | 認証付きで当年カード静的画像を取得する際のオプション                               |
+| `interface`           | `ParsedCardRoute`                | `src/core/publicCardLogic.ts`          | URL パス・クエリ・フラグメントから抽出した公開カードルート情報                     |
+| `interface`           | `UnlockCheckOptions`             | `src/core/publicCardLogic.ts`          | 元旦解禁判定オプション                                                             |
+| `interface`           | `CountdownParts`                 | `src/core/publicCardLogic.ts`          | 元旦カウントダウンの表示パーツ                                                     |
+| `interface`           | `EncryptedBoxEnvelope`           | `src/core/types.ts`                    | KV へ保存する個別私書箱の AES-256-GCM 暗号化エンベロープ                           |
+| `interface`           | `YearGreetingPayload`            | `src/core/types.ts`                    | 1 年分の年賀状挨拶データ                                                           |
+| `interface`           | `RecipientCardFields`            | `src/core/types.ts`                    | 公開私書箱・管理台帳で共通利用する宛名・架空住所・年別挨拶の基底フィールド         |
+| `interface`           | `DecryptedBoxPayload`            | `src/core/types.ts`                    | `#<KEY>` で復号された私書箱の中身（複数年のデータを保持し同一 URL を永続利用可能） |
+| `interface`           | `EncryptedVaultEnvelope`         | `src/core/types.ts`                    | ゼロ知識 E2EE 管理台帳エンベロープ（`/api/admin/vault` 保存形式）                  |
+| `interface`           | `FictionalAddress`               | `src/core/types.ts`                    | 固有架空住所ジェネレータの生成結果                                                 |
+| `interface`           | `AdminRecipientEntry`            | `src/core/types.ts`                    | 管理画面で扱う 1 宛先レコード                                                      |
+| `interface`           | `AdminVaultPayload`              | `src/core/types.ts`                    | 管理画面台帳全体（IndexedDB および E2EE Vault に保存するペイロード）               |
+| `type`                | `GetVaultResponse`               | `src/core/types.ts`                    | `GET /api/admin/vault` レスポンス                                                  |
+| `interface`           | `PutVaultRequest`                | `src/core/types.ts`                    | `PUT /api/admin/vault` リクエスト                                                  |
+| `interface`           | `PublishBoxesRequest`            | `src/core/types.ts`                    | `POST /api/admin/publish` リクエスト                                               |
+| `interface`           | `CardArchiveEntry`               | `src/core/types.ts`                    | 歴代年賀状アーカイブの 1 年分メタデータ（欠番年を許容）                            |
+| `interface`           | `OmikujiResult`                  | `src/core/types.ts`                    | 新春おみくじ結果                                                                   |
+| `interface`           | `KvNamespaceLike`                | `src/core/types.ts`                    | Cloudflare Workers KV 互換最小インタフェース（テスト用モック兼用）                 |
+| `interface`           | `AssetsBindingLike`              | `src/core/types.ts`                    | Cloudflare Workers Static Assets バインディング互換最小インタフェース              |
+| `interface`           | `WorkerEnv`                      | `src/core/types.ts`                    | Cloudflare Worker 実行環境バインディング                                           |
+| `type`                | `SentFilterMode`                 | `src/states/adminState.svelte.ts`      | 宛先一覧の送付済みフィルタ種別                                                     |
+| `type`                | `PreviewSideMode`                | `src/states/adminState.svelte.ts`      | プレビュー表裏モード                                                               |
+| `interface`           | `AdminToastState`                | `src/states/adminState.svelte.ts`      | トースト通知モデル                                                                 |
+| `class`               | `PublicCardState`                | `src/states/publicCardState.svelte.ts` | 公開年賀状ビューの状態・タイマー・復号・UI 操作を集約する Svelte 5 Runes 状態管理  |
 
 ## 4. 公開関数・Tauri コマンド仕様一覧
 

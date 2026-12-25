@@ -15,11 +15,11 @@ import {
   buildShareGreetingText,
   decryptVaultFromRemote,
   encryptVaultForRemote,
-  type FetchLike,
   publishAllBoxes,
   pullRemoteVault,
   pushRemoteVault,
 } from "../src/core/adminVaultClient.ts";
+import type { FetchLike } from "../src/core/adminVaultClient.ts";
 import {
   generateLotteryNumber,
   generateRecipientBoxId,
@@ -28,13 +28,15 @@ import {
   toKanjiNumber,
 } from "../src/core/fictionalAddress.ts";
 import {
-  type AdminRecipientEntry,
-  type AdminVaultPayload,
   BOX_AAD_PREFIX,
   BOX_ID_PATTERN,
   CURRENT_NEW_YEAR,
-  type DecryptedBoxPayload,
   VAULT_PBKDF2_ITERATIONS,
+} from "../src/core/types.ts";
+import type {
+  AdminRecipientEntry,
+  AdminVaultPayload,
+  DecryptedBoxPayload,
 } from "../src/core/types.ts";
 
 function createTestRecipient(

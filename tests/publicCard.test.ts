@@ -11,10 +11,10 @@ import {
   parseCardRoute,
   splitPostalCodeDigits,
 } from "../src/core/publicCardLogic.ts";
-import {
-  BOX_AAD_PREFIX,
-  type DecryptedBoxPayload,
-  type EncryptedBoxEnvelope,
+import { BOX_AAD_PREFIX } from "../src/core/types.ts";
+import type {
+  DecryptedBoxPayload,
+  EncryptedBoxEnvelope,
 } from "../src/core/types.ts";
 import { getCardByYear } from "../src/core/cardArchive.ts";
 

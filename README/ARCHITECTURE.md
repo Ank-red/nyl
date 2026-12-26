@@ -5,7 +5,7 @@
 ## 1. 戦区サマリー & レイヤー別モジュール一覧
 
 - 解析対象モジュール数: **15**
-- 総行数: **4,546** 行
+- 総行数: **4,565** 行
 - 800 行超ファイル数: **0**
 - doc 未記載の公開要素数: **0**
 
@@ -13,13 +13,13 @@
 | :----------- | :------------------------------------- | ---: | :--------------------------------------------------------------------------------------------------- |
 | `root`       | `astro.config.mjs`                     |   57 | —                                                                                                    |
 | `cloudflare` | `cloudflare/worker.ts`                 |  611 | Cloudflare Worker API エントリポイント（私書箱配信・Fail-Closed 管理 API・セキュリティヘッダー付与） |
-| `src/core`   | `src/core/adminDb.ts`                  |  410 | 管理台帳のローカル永続化（IndexedDB／フォールバック）と厳格スキーマ検証・JSON バックアップ           |
+| `src/core`   | `src/core/adminDb.ts`                  |  425 | 管理台帳のローカル永続化（IndexedDB／フォールバック）と厳格スキーマ検証・JSON バックアップ           |
 | `src/core`   | `src/core/adminSyncService.ts`         |  262 | 管理画面 `/admin` のリモート E2EE 台帳同期・個別私書箱一括公開オーケストレーション                   |
 | `src/core`   | `src/core/adminVaultClient.ts`         |  513 | 管理画面と Cloudflare Workers API 間の E2EE 台帳同期・一括公開・共有 URL 生成クライアント            |
 | `src/core`   | `src/core/boxCrypto.ts`                |  446 | 私書箱および管理台帳の Web Crypto AES-256-GCM／PBKDF2 暗号化・復号・定数時間認証                     |
-| `src/core`   | `src/core/cardArchive.ts`              |  116 | 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容）                           |
+| `src/core`   | `src/core/cardArchive.ts`              |  114 | 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容）                           |
 | `src/core`   | `src/core/fictionalAddress.ts`         |  299 | 固有架空住所・郵便番号・私書箱 ID・共有鍵・お年玉番号の CSPRNG 生成ヘルパー                          |
-| `src/core`   | `src/core/publicCardLogic.ts`          |  420 | 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック                 |
+| `src/core`   | `src/core/publicCardLogic.ts`          |  426 | 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック                 |
 | `src/core`   | `src/core/readmeSafeHtml.ts`           |  230 | `@ankred/toolkit-dev/readme` へ委譲する案内用 Markdown 安全 HTML 変換・URL サニタイズ                |
 | `src/core`   | `src/core/securityGuard.ts`            |   67 | 未知データ検証・プロトタイプ汚染防御・Base64URL 変換の共通セキュリティ補助                           |
 | `src/core`   | `src/core/types.ts`                    |  171 | ANKRED Nyl 共通型・暗号・API 境界契約（全小隊共通正本）                                              |

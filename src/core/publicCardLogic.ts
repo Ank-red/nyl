@@ -52,7 +52,7 @@ export interface CountdownParts {
 }
 
 /** 新春おみくじテーブル（10 種） */
-export const OMIKUJI_TABLE: readonly OmikujiResult[] = [
+export const OMIKUJI_TABLE: readonly [OmikujiResult, ...OmikujiResult[]] = [
   {
     rank: "新春特吉",
     title: "初日の出の約束",
@@ -126,6 +126,13 @@ const DEFAULT_PUBLIC_MESSAGES: Readonly<Record<number, string>> = {
 const GENERIC_PUBLIC_MESSAGE =
   "謹んで新春のお慶びを申し上げます。\n皆様のご健康とご多幸を心よりお祈りいたします。\n本年もどうぞよろしくお願い申し上げます。";
 
+function normalizeQuerySearch(search: string): string {
+  if (search.length === 0) {
+    return "";
+  }
+  return search.startsWith("?") ? search : `?${search}`;
+}
+
 /**
  * URL のパス・クエリ・ハッシュから私書箱 ID・復号鍵・プレビュー要求・指定年を抽出する
  */
@@ -134,8 +141,7 @@ export function parseCardRoute(
   search: string,
   hash: string,
 ): ParsedCardRoute {
-  const normalizedSearch =
-    search.length === 0 ? "" : search.startsWith("?") ? search : `?${search}`;
+  const normalizedSearch = normalizeQuerySearch(search);
   const params = new URLSearchParams(normalizedSearch);
 
   let rawBoxId: string | null = null;
@@ -415,5 +421,5 @@ export function drawOmikuji(seedInput?: string): OmikujiResult {
     index = Math.floor(Math.random() * count);
   }
 
-  return OMIKUJI_TABLE[index] ?? (OMIKUJI_TABLE[0] as OmikujiResult);
+  return OMIKUJI_TABLE[index] ?? OMIKUJI_TABLE[0];
 }

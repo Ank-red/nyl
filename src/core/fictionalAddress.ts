@@ -147,8 +147,8 @@ function randomInt(maxExclusive: number): number {
   }
 }
 
-function pickRandom<T>(items: readonly T[]): T {
-  return items[randomInt(items.length)] as T;
+function pickRandom<T>(items: readonly [T, ...T[]]): T {
+  return items[randomInt(items.length)] ?? items[0];
 }
 
 /**
@@ -159,12 +159,12 @@ export function toKanjiNumber(value: number): string {
     throw new RangeError("漢数字変換は 1〜99 の整数に対応しています。");
   }
   if (value < 10) {
-    return KANJI_DIGITS[value] as string;
+    return KANJI_DIGITS[value] ?? "";
   }
   const tens = Math.floor(value / 10);
   const ones = value % 10;
-  const tensText = tens === 1 ? "十" : `${KANJI_DIGITS[tens] as string}十`;
-  return ones === 0 ? tensText : `${tensText}${KANJI_DIGITS[ones] as string}`;
+  const tensText = tens === 1 ? "十" : `${KANJI_DIGITS[tens] ?? ""}十`;
+  return ones === 0 ? tensText : `${tensText}${KANJI_DIGITS[ones] ?? ""}`;
 }
 
 /**

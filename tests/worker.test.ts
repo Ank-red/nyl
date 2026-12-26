@@ -27,6 +27,16 @@ interface MockEnvBundle {
   assetRequests: string[];
 }
 
+function resolveMockFetchUrl(input: Request | URL | string): string {
+  if (typeof input === "string") {
+    return input;
+  }
+  if (input instanceof URL) {
+    return input.toString();
+  }
+  return input.url;
+}
+
 function createMockEnv(adminToken?: string): MockEnvBundle {
   const kvStore = new Map<string, string>();
   const assetRequests: string[] = [];
@@ -45,12 +55,7 @@ function createMockEnv(adminToken?: string): MockEnvBundle {
 
   const assets: AssetsBindingLike = {
     async fetch(input: Request | URL | string): Promise<Response> {
-      const targetUrl =
-        typeof input === "string"
-          ? input
-          : input instanceof URL
-            ? input.toString()
-            : input.url;
+      const targetUrl = resolveMockFetchUrl(input);
       assetRequests.push(targetUrl);
 
       const pathname = new URL(targetUrl).pathname;

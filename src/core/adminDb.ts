@@ -88,6 +88,44 @@ function validateYearGreeting(
   };
 }
 
+function validateSentYearsMap(
+  sentYears: unknown,
+  id: string,
+): Record<string, boolean> {
+  if (!isPlainRecord(sentYears)) {
+    throw new Error(`宛先 "${id}" の sentYears がオブジェクトではありません。`);
+  }
+  const cleanSentYears: Record<string, boolean> = {};
+  for (const [yearKey, flag] of Object.entries(sentYears)) {
+    assertSafeObjectKey(yearKey, "sentYears");
+    if (!YEAR_KEY_PATTERN.test(yearKey) || typeof flag !== "boolean") {
+      throw new Error(`宛先 "${id}" の sentYears["${yearKey}"] が不正です。`);
+    }
+    cleanSentYears[yearKey] = flag;
+  }
+  return cleanSentYears;
+}
+
+function validateYearsGreetingMap(
+  years: unknown,
+  id: string,
+): Record<string, YearGreetingPayload> {
+  if (!isPlainRecord(years)) {
+    throw new Error(`宛先 "${id}" の years がオブジェクトではありません。`);
+  }
+  const cleanYears: Record<string, YearGreetingPayload> = {};
+  for (const [yearKey, yearEntry] of Object.entries(years)) {
+    assertSafeObjectKey(yearKey, "years");
+    if (!YEAR_KEY_PATTERN.test(yearKey)) {
+      throw new Error(
+        `宛先 "${id}" の年キー "${yearKey}" が 4 桁年ではありません。`,
+      );
+    }
+    cleanYears[yearKey] = validateYearGreeting(yearKey, yearEntry, id);
+  }
+  return cleanYears;
+}
+
 function validateRecipientEntry(
   value: unknown,
   index: number,
@@ -151,31 +189,8 @@ function validateRecipientEntry(
     throw new Error(`宛先 "${id}" の updatedAt が不正です。`);
   }
 
-  if (!isPlainRecord(sentYears)) {
-    throw new Error(`宛先 "${id}" の sentYears がオブジェクトではありません。`);
-  }
-  const cleanSentYears: Record<string, boolean> = {};
-  for (const [yearKey, flag] of Object.entries(sentYears)) {
-    assertSafeObjectKey(yearKey, "sentYears");
-    if (!YEAR_KEY_PATTERN.test(yearKey) || typeof flag !== "boolean") {
-      throw new Error(`宛先 "${id}" の sentYears["${yearKey}"] が不正です。`);
-    }
-    cleanSentYears[yearKey] = flag;
-  }
-
-  if (!isPlainRecord(years)) {
-    throw new Error(`宛先 "${id}" の years がオブジェクトではありません。`);
-  }
-  const cleanYears: Record<string, YearGreetingPayload> = {};
-  for (const [yearKey, yearEntry] of Object.entries(years)) {
-    assertSafeObjectKey(yearKey, "years");
-    if (!YEAR_KEY_PATTERN.test(yearKey)) {
-      throw new Error(
-        `宛先 "${id}" の年キー "${yearKey}" が 4 桁年ではありません。`,
-      );
-    }
-    cleanYears[yearKey] = validateYearGreeting(yearKey, yearEntry, id);
-  }
+  const cleanSentYears = validateSentYearsMap(sentYears, id);
+  const cleanYears = validateYearsGreetingMap(years, id);
 
   const entry: AdminRecipientEntry = {
     id,

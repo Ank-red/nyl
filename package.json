@@ -1,10 +1,13 @@
 {
   "name": "nyl",
-  "appTitle": "ANKRED Nyl",
-  "private": true,
   "version": "1.0.0",
-  "type": "module",
+  "private": true,
   "description": "ゼロ知識 E2EE 私書箱・縦書き 3D 年賀状・元旦解禁ロック付きデジタル年賀状アプリ（await new Year();）",
+  "homepage": "https://github.com/Ank-red/nyl",
+  "bugs": {
+    "url": "https://github.com/Ank-red/nyl/issues"
+  },
+  "license": "GPL-3.0-only",
   "author": {
     "name": "ANKRED",
     "url": "https://ank.red",
@@ -13,15 +16,11 @@
       "misskey": "https://misskey.io/@Ankred"
     }
   },
-  "homepage": "https://github.com/Ank-red/nyl",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Ank-red/nyl.git"
   },
-  "bugs": {
-    "url": "https://github.com/Ank-red/nyl/issues"
-  },
-  "license": "GPL-3.0-only",
+  "type": "module",
   "scripts": {
     "dev": "bun --bun astro dev",
     "build": "bun --bun astro build",
@@ -31,11 +30,6 @@
     "test": "bun test",
     "changelog": "ank-changelog",
     "release": "ank-release"
-  },
-  "toolkitDev": {
-    "release": {
-      "changelogFile": "README/CHANGELOG.md"
-    }
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
@@ -51,5 +45,11 @@
     "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
     "wrangler": "^4.177.0"
+  },
+  "appTitle": "ANKRED Nyl",
+  "toolkitDev": {
+    "release": {
+      "changelogFile": "README/CHANGELOG.md"
+    }
   }
 }

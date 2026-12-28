@@ -1,6 +1,4 @@
-/**
- * 公開年賀状ビューの Svelte 5 Runes 状態管理（URL 解析・私書箱復号・解禁タイマー・3D 操作）
- */
+/** 公開年賀状ビューの Svelte 5 Runes 状態管理（URL 解析・私書箱復号・解禁タイマー・3D 操作） */
 
 import type {} from "svelte";
 import { CARD_ARCHIVE, getCardByYear } from "../core/cardArchive.ts";
@@ -28,9 +26,7 @@ import type {
 const TICK_INTERVAL_MS = 1_000;
 const MAX_TILT_DEG = 6.5;
 
-/**
- * 公開年賀状ビューの状態・タイマー・復号・UI 操作を集約する Svelte 5 Runes 状態管理
- */
+/** 公開年賀状ビューの状態・タイマー・復号・UI 操作を集約する Svelte 5 Runes 状態管理 */
 export class PublicCardState {
   selectedYear = $state<number>(CURRENT_NEW_YEAR);
   isFlipped = $state<boolean>(false);
@@ -104,9 +100,7 @@ export class PublicCardState {
 
   private activeRequestToken = 0;
 
-  /**
-   * ブラウザ環境へマウントし、URL 解析・私書箱復号・1 秒タイマー・モーション軽減監視を開始する
-   */
+  /** ブラウザ環境へマウントし、URL 解析・私書箱復号・1 秒タイマー・モーション軽減監視を開始する */
   mount(): () => void {
     if (typeof window === "undefined") {
       return () => {};
@@ -236,9 +230,7 @@ export class PublicCardState {
     }
   }
 
-  /**
-   * 表示する年を切り替える（欠番年指定時も安全にアーカイブ年へ寄せる）
-   */
+  /** 表示する年を切り替える（欠番年指定時も安全にアーカイブ年へ寄せる） */
   selectYear(year: number): void {
     const resolved = getCardByYear(year).year;
     this.selectedYear = resolved;
@@ -247,17 +239,13 @@ export class PublicCardState {
     }
   }
 
-  /**
-   * 宛名面（表面）と通信面（裏面）を反転させる
-   */
+  /** 宛名面（表面）と通信面（裏面）を反転させる */
   toggleFlip(): void {
     this.isFlipped = !this.isFlipped;
     this.resetTilt();
   }
 
-  /**
-   * ポインタ位置から微細な 3D チルト角度を更新する
-   */
+  /** ポインタ位置から微細な 3D チルト角度を更新する */
   handlePointerMove(event: PointerEvent, rect: DOMRect): void {
     if (
       this.prefersReducedMotion ||
@@ -277,25 +265,19 @@ export class PublicCardState {
     this.tiltY = Number((clampedX * MAX_TILT_DEG).toFixed(2));
   }
 
-  /**
-   * チルト角度を初期位置へ戻す
-   */
+  /** チルト角度を初期位置へ戻す */
   resetTilt(): void {
     this.tiltX = 0;
     this.tiltY = 0;
   }
 
-  /**
-   * おみくじを 1 回引いてモーダルを開く
-   */
+  /** おみくじを 1 回引いてモーダルを開く */
   openOmikuji(): void {
     this.omikujiResult = drawOmikuji();
     this.isOmikujiOpen = true;
   }
 
-  /**
-   * モーダルを開いたままおみくじを引き直す
-   */
+  /** モーダルを開いたままおみくじを引き直す */
   redrawOmikuji(): void {
     const prevTitle = this.omikujiResult?.title;
     let next = drawOmikuji();
@@ -305,38 +287,28 @@ export class PublicCardState {
     this.omikujiResult = next;
   }
 
-  /**
-   * おみくじモーダルを閉じる
-   */
+  /** おみくじモーダルを閉じる */
   closeOmikuji(): void {
     this.isOmikujiOpen = false;
   }
 
-  /**
-   * 案内・歴代一覧ドロワーを開く
-   */
+  /** 案内・歴代一覧ドロワーを開く */
   openGuide(): void {
     this.isGuideOpen = true;
   }
 
-  /**
-   * 案内・歴代一覧ドロワーを閉じる
-   */
+  /** 案内・歴代一覧ドロワーを閉じる */
   closeGuide(): void {
     this.isGuideOpen = false;
   }
 
-  /**
-   * 案内・歴代一覧ドロワーの開閉をトグルする
-   */
+  /** 案内・歴代一覧ドロワーの開閉をトグルする */
   toggleGuide(): void {
     this.isGuideOpen = !this.isGuideOpen;
   }
 }
 
-/**
- * 公開年賀状ビュー用の新しい `PublicCardState` インスタンスを生成する。
- */
+/** 公開年賀状ビュー用の新しい `PublicCardState` インスタンスを生成する。 */
 export function createPublicCardState(): PublicCardState {
   return new PublicCardState();
 }

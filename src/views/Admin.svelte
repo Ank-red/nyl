@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 管理画面 `/admin` の全体シェル（BeerCSS 隔離・ヘッダー・2 ペインレイアウト・トースト通知）
-   */
+  /** 管理画面 `/admin` の全体シェル（BeerCSS 隔離・ヘッダー・2 ペインレイアウト・トースト通知） */
 
   import "beercss";
   import { onMount } from "svelte";
@@ -131,23 +129,23 @@
 
 <style>
   .nyl-admin-root {
-    min-height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: var(--surface);
-    color: var(--on-surface);
+    min-height: 100dvh;
     overflow-x: clip;
+    color: var(--on-surface);
+    background: var(--surface);
   }
 
   .nyl-admin-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.75rem 1rem;
+    min-block-size: auto;
     padding: 0.75rem 1.25rem;
     border-bottom: 1px solid var(--outline-variant);
-    min-block-size: auto;
   }
 
   .header-brand {
@@ -159,21 +157,21 @@
 
   .header-title-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    flex-wrap: wrap;
   }
 
   .brand-pill {
     display: inline-flex;
     align-items: center;
+    padding: 0.15rem 0.55rem;
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.08em;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: var(--primary);
     color: var(--on-primary);
+    background: var(--primary);
+    border-radius: 999px;
   }
 
   .header-title {
@@ -189,21 +187,21 @@
   }
 
   .stat-chip {
-    font-size: 0.72rem;
     padding: 0.1rem 0.5rem;
-    border-radius: 999px;
-    background: var(--surface-container-high);
+    font-size: 0.72rem;
     color: var(--on-surface-variant);
+    background: var(--surface-container-high);
+    border-radius: 999px;
   }
 
   .stat-sent {
-    background: var(--primary-container);
     color: var(--on-primary-container);
+    background: var(--primary-container);
   }
 
   .stat-unsent {
-    background: var(--tertiary-container);
     color: var(--on-tertiary-container);
+    background: var(--tertiary-container);
   }
 
   .header-actions {
@@ -222,12 +220,12 @@
   .nyl-admin-workspace {
     display: grid;
     grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.9fr);
-    gap: 1.25rem;
-    padding: 1rem 1.25rem 3rem;
-    max-width: 1440px;
-    width: 100%;
-    margin: 0 auto;
     align-items: start;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 1rem 1.25rem 3rem;
   }
 
   .left-pane {

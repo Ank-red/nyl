@@ -1,6 +1,4 @@
-/**
- * 固有架空住所・郵便番号・私書箱 ID・共有鍵・お年玉番号の CSPRNG 生成ヘルパー
- */
+/** 固有架空住所・郵便番号・私書箱 ID・共有鍵・お年玉番号の CSPRNG 生成ヘルパー */
 
 import { bytesToBase64Url } from "./securityGuard.ts";
 import { BOX_ID_PATTERN } from "./types.ts";
@@ -84,10 +82,7 @@ const FICTIONAL_TOWNS = [
   "雲紋坂",
 ] as const;
 
-/**
- * 実在郵便番号帯と混同しにくい未割当 3 桁プレフィックス帯（22 帯 = 220,000 通り）
- * 枯渇時のみ 000〜999 全域へフォールバックする。
- */
+/** 実在郵便番号帯と混同しにくい未割当 3 桁プレフィックス帯（22 帯 = 220,000 通り） 枯渇時のみ 000〜999 全域へフォールバックする。 */
 const FICTIONAL_POSTAL_PREFIXES = [
   "000",
   "008",
@@ -128,9 +123,7 @@ const KANJI_DIGITS = [
 
 const LOTTERY_GROUPS = ["A", "B", "C", "D", "E", "F"] as const;
 
-/**
- * CSPRNG により `[0, maxExclusive)` の偏りのない整数を返す。
- */
+/** CSPRNG により `[0, maxExclusive)` の偏りのない整数を返す。 */
 function randomInt(maxExclusive: number): number {
   if (!Number.isInteger(maxExclusive) || maxExclusive <= 0) {
     throw new RangeError("maxExclusive は正の整数である必要があります。");
@@ -151,9 +144,7 @@ function pickRandom<T>(items: readonly [T, ...T[]]): T {
   return items[randomInt(items.length)] ?? items[0];
 }
 
-/**
- * 1〜99 の整数を縦書き年賀状向けの漢数字へ変換する。
- */
+/** 1〜99 の整数を縦書き年賀状向けの漢数字へ変換する。 */
 export function toKanjiNumber(value: number): string {
   if (!Number.isInteger(value) || value < 1 || value > 99) {
     throw new RangeError("漢数字変換は 1〜99 の整数に対応しています。");
@@ -167,24 +158,18 @@ export function toKanjiNumber(value: number): string {
   return ones === 0 ? tensText : `${tensText}${KANJI_DIGITS[ones] ?? ""}`;
 }
 
-/**
- * 郵便番号文字列から 7 桁数字を抽出する（比較・7 桁枠表示用）。
- */
+/** 郵便番号文字列から 7 桁数字を抽出する（比較・7 桁枠表示用）。 */
 export function normalizePostalCodeDigits(postalCode: string): string {
   return postalCode.replace(/[^0-9]/g, "").slice(0, 7);
 }
 
-/**
- * 7 桁数字を `XXX-XXXX` 形式へ整形する。
- */
+/** 7 桁数字を `XXX-XXXX` 形式へ整形する。 */
 function formatPostalCode(prefix: string, suffixNumber: number): string {
   const suffix = String(suffixNumber).padStart(4, "0");
   return `${prefix}-${suffix}`;
 }
 
-/**
- * `usedPostalCodes` と重複しない 7 桁架空郵便番号（`XXX-XXXX`）を生成する。
- */
+/** `usedPostalCodes` と重複しない 7 桁架空郵便番号（`XXX-XXXX`）を生成する。 */
 function generateUniquePostalCode(
   usedPostalCodes: ReadonlySet<string>,
 ): string {
@@ -235,9 +220,7 @@ function generateUniquePostalCode(
   throw new Error("利用可能な架空郵便番号が枯渇しました。");
 }
 
-/**
- * 既存の郵便番号集合と衝突しない固有の架空住所と 7 桁架空郵便番号を生成する。
- */
+/** 既存の郵便番号集合と衝突しない固有の架空住所と 7 桁架空郵便番号を生成する。 */
 export function generateUniqueFictionalAddress(
   usedPostalCodes: ReadonlySet<string> = new Set(),
 ): FictionalAddress {
@@ -265,9 +248,7 @@ export function generateUniqueFictionalAddress(
   };
 }
 
-/**
- * 公開私書箱 ID（`BOX_ID_PATTERN` 準拠の URL セーフ 12 文字）を CSPRNG で生成する。
- */
+/** 公開私書箱 ID（`BOX_ID_PATTERN` 準拠の URL セーフ 12 文字）を CSPRNG で生成する。 */
 export function generateRecipientBoxId(): string {
   const bytes = new Uint8Array(9);
   crypto.getRandomValues(bytes);
@@ -278,18 +259,14 @@ export function generateRecipientBoxId(): string {
   return id;
 }
 
-/**
- * 256-bit AES-GCM 共有鍵（パディング無し base64url 43 文字）を CSPRNG で生成する。
- */
+/** 256-bit AES-GCM 共有鍵（パディング無し base64url 43 文字）を CSPRNG で生成する。 */
 export function generateRecipientKeyBase64Url(): string {
   const keyBytes = new Uint8Array(32);
   crypto.getRandomValues(keyBytes);
   return bytesToBase64Url(keyBytes);
 }
 
-/**
- * 年賀状のお年玉番号（例: `B-2027-4821`）をランダム生成する。
- */
+/** 年賀状のお年玉番号（例: `B-2027-4821`）をランダム生成する。 */
 export function generateLotteryNumber(year: number): string {
   const safeYear = Number.isInteger(year) ? year : new Date().getFullYear();
   const group = pickRandom(LOTTERY_GROUPS);

@@ -1,6 +1,4 @@
-/**
- * 管理画面と Cloudflare Workers API 間の E2EE 台帳同期・一括公開・共有 URL 生成クライアント
- */
+/** 管理画面と Cloudflare Workers API 間の E2EE 台帳同期・一括公開・共有 URL 生成クライアント */
 
 import { validateAdminVaultPayload } from "./adminDb.ts";
 import {
@@ -37,8 +35,8 @@ export class AdminApiError extends Error {
 }
 
 /**
- * 管理台帳を PBKDF2-HMAC-SHA-256（210,000 回）＋ AES-256-GCM でゼロ知識暗号化する。
- * 暗号処理本体は `boxCrypto.ts` へ一本化している。
+ * 管理台帳を PBKDF2-HMAC-SHA-256（210,000 回）＋ AES-256-GCM でゼロ知識暗号化する。 暗号処理本体は
+ * `boxCrypto.ts` へ一本化している。
  */
 export async function encryptVaultForRemote(
   passphrase: string,
@@ -55,10 +53,7 @@ export async function encryptVaultForRemote(
   };
 }
 
-/**
- * 暗号化済み管理台帳エンベロープをパスフレーズで復号し、厳格スキーマ検証済み台帳を返す。
- * 暗号処理本体は `boxCrypto.ts` へ一本化している。
- */
+/** 暗号化済み管理台帳エンベロープをパスフレーズで復号し、厳格スキーマ検証済み台帳を返す。 暗号処理本体は `boxCrypto.ts` へ一本化している。 */
 export async function decryptVaultFromRemote(
   passphrase: string,
   envelope: EncryptedVaultEnvelope | Omit<EncryptedVaultEnvelope, "revision">,
@@ -85,8 +80,8 @@ export async function decryptVaultFromRemote(
 }
 
 /**
- * 管理者レコードから公開私書箱用の最小ペイロードのみを抽出する。
- * `note`・`sentYears`・`keyBase64Url` 等の管理情報は絶対に含めない。
+ * 管理者レコードから公開私書箱用の最小ペイロードのみを抽出する。 `note`・`sentYears`・`keyBase64Url`
+ * 等の管理情報は絶対に含めない。
  */
 function toPublicBoxPayload(entry: AdminRecipientEntry): DecryptedBoxPayload {
   const years: Record<string, YearGreetingPayload> = {};
@@ -109,10 +104,7 @@ function toPublicBoxPayload(entry: AdminRecipientEntry): DecryptedBoxPayload {
   };
 }
 
-/**
- * 1 宛先分の公開私書箱ペイロードを AES-256-GCM で暗号化する。
- * 暗号処理本体は `boxCrypto.ts` へ一本化している。
- */
+/** 1 宛先分の公開私書箱ペイロードを AES-256-GCM で暗号化する。 暗号処理本体は `boxCrypto.ts` へ一本化している。 */
 async function encryptBoxForRecipient(
   entry: AdminRecipientEntry,
 ): Promise<EncryptedBoxEnvelope> {
@@ -124,8 +116,8 @@ async function encryptBoxForRecipient(
 }
 
 /**
- * 全宛先を一括公開 API (`POST /api/admin/publish`) 用リクエストへ変換する。
- * すべての宛先を毎回新規 12B IV で AES-256-GCM 暗号化する。
+ * 全宛先を一括公開 API (`POST /api/admin/publish`) 用リクエストへ変換する。 すべての宛先を毎回新規 12B IV で
+ * AES-256-GCM 暗号化する。
  */
 export async function buildPublishBoxesRequest(
   recipients: readonly AdminRecipientEntry[],
@@ -217,9 +209,7 @@ export type PullRemoteVaultResult =
       payload: AdminVaultPayload;
     };
 
-/**
- * リモート E2EE 管理台帳を取得して復号する (`GET /api/admin/vault`)。
- */
+/** リモート E2EE 管理台帳を取得して復号する (`GET /api/admin/vault`)。 */
 export async function pullRemoteVault(
   options: PullRemoteVaultOptions,
 ): Promise<PullRemoteVaultResult> {
@@ -285,8 +275,8 @@ export interface PushRemoteVaultResult {
 }
 
 /**
- * 管理台帳をゼロ知識暗号化してリモート保存する (`PUT /api/admin/vault`)。
- * 楽観ロック競合（`409 Conflict`）時は `AdminApiError(status=409, code="CONFLICT")` を送出する。
+ * 管理台帳をゼロ知識暗号化してリモート保存する (`PUT /api/admin/vault`)。 楽観ロック競合（`409 Conflict`）時は
+ * `AdminApiError(status=409, code="CONFLICT")` を送出する。
  */
 export async function pushRemoteVault(
   options: PushRemoteVaultOptions,
@@ -372,9 +362,7 @@ export interface PublishAllBoxesResult {
   updatedAt: string;
 }
 
-/**
- * 全宛先の個別私書箱を新規 IV で AES-256-GCM 暗号化し、一括公開する (`POST /api/admin/publish`)。
- */
+/** 全宛先の個別私書箱を新規 IV で AES-256-GCM 暗号化し、一括公開する (`POST /api/admin/publish`)。 */
 export async function publishAllBoxes(
   options: PublishAllBoxesOptions,
 ): Promise<PublishAllBoxesResult> {
@@ -440,9 +428,7 @@ export interface FetchAuthorizedCardBlobOptions {
   fetchFn?: FetchLike;
 }
 
-/**
- * 管理者トークンを付与して解禁前の当年カード画像を取得する。
- */
+/** 管理者トークンを付与して解禁前の当年カード画像を取得する。 */
 export async function fetchAuthorizedCardBlob(
   assetPath: string,
   options: FetchAuthorizedCardBlobOptions,
@@ -477,9 +463,7 @@ export async function fetchAuthorizedCardBlob(
   return response.blob();
 }
 
-/**
- * 宛先専用のゼロ知識共有 URL（`${origin}/u/${entry.id}#${entry.keyBase64Url}`）を組み立てる。
- */
+/** 宛先専用のゼロ知識共有 URL（`${origin}/u/${entry.id}#${entry.keyBase64Url}`）を組み立てる。 */
 export function buildRecipientShareUrl(
   origin: string,
   entry: Pick<AdminRecipientEntry, "id" | "keyBase64Url">,
@@ -488,9 +472,7 @@ export function buildRecipientShareUrl(
   return `${cleanOrigin}/u/${entry.id}#${entry.keyBase64Url}`;
 }
 
-/**
- * 宛先へ送る挨拶文付き共有テキストを生成する。
- */
+/** 宛先へ送る挨拶文付き共有テキストを生成する。 */
 export function buildShareGreetingText(
   origin: string,
   entry: AdminRecipientEntry,

@@ -1,4 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
+import { handleWorkerRequest } from "../cloudflare/worker.ts";
 import {
   decryptBoxPayload,
   encryptAdminVault,
@@ -16,7 +17,6 @@ import type {
   PutVaultRequest,
   WorkerEnv,
 } from "../src/core/types.ts";
-import { handleWorkerRequest } from "../cloudflare/worker.ts";
 
 const TEST_ORIGIN = "https://nyl.example";
 const TEST_ADMIN_TOKEN = "mock-admin-token-at-least-16-chars";

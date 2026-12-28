@@ -1,6 +1,4 @@
-/**
- * 管理台帳のローカル永続化（IndexedDB／フォールバック）と厳格スキーマ検証・JSON バックアップ
- */
+/** 管理台帳のローカル永続化（IndexedDB／フォールバック）と厳格スキーマ検証・JSON バックアップ */
 
 import {
   assertSafeObjectKey,
@@ -210,9 +208,7 @@ function validateRecipientEntry(
   return entry;
 }
 
-/**
- * 空の初期管理台帳ペイロードを生成する。
- */
+/** 空の初期管理台帳ペイロードを生成する。 */
 export function createEmptyAdminVault(
   defaultYear: number = CURRENT_NEW_YEAR,
 ): AdminVaultPayload {
@@ -224,9 +220,7 @@ export function createEmptyAdminVault(
   };
 }
 
-/**
- * 任意の未知データを `AdminVaultPayload` スキーマとして厳格検証し、安全なクローンを返す。
- */
+/** 任意の未知データを `AdminVaultPayload` スキーマとして厳格検証し、安全なクローンを返す。 */
 export function validateAdminVaultPayload(value: unknown): AdminVaultPayload {
   if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     throw new Error(
@@ -266,17 +260,13 @@ export function validateAdminVaultPayload(value: unknown): AdminVaultPayload {
   };
 }
 
-/**
- * 管理台帳を整形済み JSON バックアップ文字列へシリアライズする。
- */
+/** 管理台帳を整形済み JSON バックアップ文字列へシリアライズする。 */
 export function serializeAdminBackupJson(payload: AdminVaultPayload): string {
   const validated = validateAdminVaultPayload(payload);
   return JSON.stringify(validated, null, 2);
 }
 
-/**
- * JSON バックアップ文字列を 5MB 上限・厳格スキーマ検証付きで復元する。
- */
+/** JSON バックアップ文字列を 5MB 上限・厳格スキーマ検証付きで復元する。 */
 export function parseAdminBackupJson(rawJson: string): AdminVaultPayload {
   if (typeof rawJson !== "string") {
     throw new Error("バックアップデータは文字列である必要があります。");
@@ -350,9 +340,7 @@ function saveToFallbackStorage(cleanPayload: AdminVaultPayload): void {
   }
 }
 
-/**
- * ブラウザの IndexedDB（不在時は localStorage / メモリ）からローカル管理台帳を読み込む。
- */
+/** ブラウザの IndexedDB（不在時は localStorage / メモリ）からローカル管理台帳を読み込む。 */
 export async function loadLocalAdminVault(): Promise<AdminVaultPayload | null> {
   if (!hasIndexedDb()) {
     return loadFromFallbackStorage();
@@ -385,8 +373,8 @@ export async function loadLocalAdminVault(): Promise<AdminVaultPayload | null> {
 }
 
 /**
- * ローカル管理台帳をプレーンオブジェクトへ検証・クローンした上で IndexedDB へ保存する。
- * IndexedDB 不在または利用不可環境では localStorage / メモリへ安全フォールバックする。
+ * ローカル管理台帳をプレーンオブジェクトへ検証・クローンした上で IndexedDB へ保存する。 IndexedDB 不在または利用不可環境では
+ * localStorage / メモリへ安全フォールバックする。
  */
 export async function saveLocalAdminVault(
   payload: AdminVaultPayload,

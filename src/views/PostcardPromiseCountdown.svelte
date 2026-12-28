@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 未解禁年の元旦カウントダウン表示パネル（`Promise { <pending> }`）
-   */
+  /** 未解禁年の元旦カウントダウン表示パネル（`Promise { <pending> }`） */
 
   import type { CountdownParts } from "../core/publicCardLogic.ts";
 
@@ -89,10 +87,15 @@
 
 <style>
   .nyl-lock-card {
-    width: 100%;
-    height: 100%;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family:
+      "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo,
+      Consolas, monospace;
+    color: #f4efe6;
     background:
       radial-gradient(
         circle at 85% 15%,
@@ -105,18 +108,13 @@
         transparent 50%
       ),
       linear-gradient(160deg, #16131a 0%, #100e14 55%, #191117 100%);
-    color: #f4efe6;
     border-radius: inherit;
-    overflow: hidden;
-    font-family:
-      "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo,
-      Consolas, monospace;
   }
 
   .nyl-terminal-bar {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.45rem;
     padding: 0.7rem 0.85rem;
     background: rgba(255, 255, 255, 0.04);
@@ -125,9 +123,9 @@
 
   .nyl-terminal-dots {
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 0.3rem;
-    flex-shrink: 0;
   }
 
   .dot {
@@ -149,34 +147,34 @@
   }
 
   .nyl-terminal-file {
-    font-size: 0.72rem;
-    color: rgba(244, 239, 230, 0.65);
-    letter-spacing: 0.02em;
     min-width: 0;
     overflow: hidden;
+    font-size: 0.72rem;
+    letter-spacing: 0.02em;
     text-overflow: ellipsis;
     white-space: nowrap;
+    color: rgba(244, 239, 230, 0.65);
   }
 
   .nyl-pending-badge {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
     gap: 0.35rem;
     padding: 0.22rem 0.5rem;
-    border-radius: 999px;
-    background: rgba(245, 158, 11, 0.14);
-    border: 1px solid rgba(245, 158, 11, 0.42);
-    color: #fcd34d;
     font-size: 0.64rem;
     white-space: nowrap;
-    flex-shrink: 0;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.42);
+    border-radius: 999px;
   }
 
   .nyl-pulse-dot {
     width: 0.42rem;
     height: 0.42rem;
-    border-radius: 999px;
     background: #fbbf24;
+    border-radius: 999px;
     box-shadow: 0 0 8px rgba(251, 191, 36, 0.8);
     animation: nyl-pulse 1.8s ease-in-out infinite;
   }
@@ -194,8 +192,8 @@
   }
 
   .nyl-lock-body {
-    flex: 1;
     display: flex;
+    flex: 1;
     flex-direction: column;
     justify-content: center;
     align-items: center;
@@ -207,10 +205,10 @@
   .nyl-code-panel {
     width: 100%;
     padding: 0.85rem 0.9rem;
-    border-radius: 0.65rem;
+    text-align: left;
     background: rgba(8, 7, 12, 0.72);
     border: 1px solid rgba(255, 255, 255, 0.1);
-    text-align: left;
+    border-radius: 0.65rem;
   }
 
   .nyl-code-line {
@@ -239,29 +237,29 @@
   }
 
   .nyl-countdown-grid {
-    width: 100%;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.48rem;
+    width: 100%;
   }
 
   .nyl-unit {
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     padding: 0.65rem 0.25rem;
-    border-radius: 0.6rem;
     background: rgba(255, 255, 255, 0.045);
     border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.6rem;
   }
 
   .nyl-unit-num {
     font-size: clamp(1.1rem, 4vw, 1.45rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: #fff7ed;
     line-height: 1.15;
+    color: #fff7ed;
   }
 
   .nyl-unit-label {
@@ -272,8 +270,8 @@
   }
 
   .nyl-lock-desc {
-    margin: 0;
     max-width: 28ch;
+    margin: 0;
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
     font-size: 0.8rem;
     line-height: 1.65;
@@ -282,18 +280,18 @@
 
   .nyl-past-btn {
     padding: 0.58rem 1rem;
-    border-radius: 999px;
-    border: 1px solid rgba(252, 211, 77, 0.48);
-    background: rgba(185, 28, 28, 0.28);
-    color: #fef3c7;
     font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
     font-size: 0.8rem;
     font-weight: 600;
-    cursor: pointer;
+    color: #fef3c7;
+    background: rgba(185, 28, 28, 0.28);
+    border: 1px solid rgba(252, 211, 77, 0.48);
+    border-radius: 999px;
     transition:
       background-color 0.2s ease,
       border-color 0.2s ease,
       transform 0.15s ease;
+    cursor: pointer;
   }
 
   .nyl-past-btn:hover {

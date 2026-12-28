@@ -1,6 +1,4 @@
-/**
- * 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容）
- */
+/** 歴代年賀状アーカイブ定義と年別カードメタデータ取得ヘルパー（欠番年を許容） */
 
 import type { CardArchiveEntry } from "./types.ts";
 
@@ -105,9 +103,7 @@ export const CARD_ARCHIVE: readonly [CardArchiveEntry, ...CardArchiveEntry[]] =
     },
   ];
 
-/**
- * 指定年のカードメタデータを取得する（欠番時は最新年へフォールバック）
- */
+/** 指定年のカードメタデータを取得する（欠番時は最新年へフォールバック） */
 export function getCardByYear(year: number): CardArchiveEntry {
   return CARD_ARCHIVE.find((c) => c.year === year) ?? CARD_ARCHIVE[0];
 }

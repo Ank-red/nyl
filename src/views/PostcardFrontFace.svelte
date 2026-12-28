@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 公開年賀状の表面・宛名面コンポーネント（切手・消印・郵便番号枠・縦書き本文・お年玉番号）
-   */
+  /** 公開年賀状の表面・宛名面コンポーネント（切手・消印・郵便番号枠・縦書き本文・お年玉番号） */
 
   import type {
     CardArchiveEntry,
@@ -128,13 +126,13 @@
   .nyl-face {
     position: absolute;
     inset: 0;
+    overflow: hidden;
     border-radius: 0.9rem;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
     box-shadow:
       0 26px 60px rgba(0, 0, 0, 0.52),
       0 4px 16px rgba(0, 0, 0, 0.28);
-    overflow: hidden;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
 
   /* 宛名面（和紙オフホワイト） */
@@ -160,8 +158,8 @@
 
   .nyl-front-top {
     display: flex;
-    align-items: flex-start;
     justify-content: space-between;
+    align-items: flex-start;
     gap: 0.5rem;
     padding-bottom: 0.6rem;
     border-bottom: 1px solid rgba(185, 28, 28, 0.14);
@@ -170,29 +168,29 @@
   .nyl-stamp-cluster {
     position: relative;
     display: flex;
+    flex-shrink: 0;
     align-items: flex-start;
     gap: 0.25rem;
-    flex-shrink: 0;
   }
 
   .nyl-stamp {
-    width: clamp(2.65rem, 11vw, 3.2rem);
-    height: clamp(3.35rem, 13.5vw, 4rem);
-    border-radius: 0.25rem;
-    border: 2px dotted rgba(185, 28, 28, 0.7);
-    background: linear-gradient(150deg, #fff5eb, #fde2c4);
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
+    width: clamp(2.65rem, 11vw, 3.2rem);
+    height: clamp(3.35rem, 13.5vw, 4rem);
     padding: 0.22rem 0.15rem;
-    color: #991b1b;
     font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+    color: #991b1b;
+    background: linear-gradient(150deg, #fff5eb, #fde2c4);
+    border: 2px dotted rgba(185, 28, 28, 0.7);
+    border-radius: 0.25rem;
   }
 
   .nyl-stamp-year {
-    font-size: 0.58rem;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.58rem;
     font-weight: 700;
   }
 
@@ -204,40 +202,40 @@
 
   .nyl-stamp-zodiac {
     font-size: 0.62rem;
-    color: #b45309;
     font-weight: 700;
+    color: #b45309;
   }
 
   .nyl-postmark-btn {
-    margin-left: -0.75rem;
-    margin-top: 0.45rem;
-    width: clamp(3.2rem, 13vw, 3.7rem);
-    height: clamp(3.2rem, 13vw, 3.7rem);
-    border-radius: 999px;
-    border: 1.8px solid rgba(185, 28, 28, 0.85);
-    background: rgba(253, 249, 240, 0.82);
-    color: #b91c1c;
     display: flex;
     flex-direction: column;
-    align-items: center;
     justify-content: center;
+    align-items: center;
     gap: 0.05rem;
+    width: clamp(3.2rem, 13vw, 3.7rem);
+    height: clamp(3.2rem, 13vw, 3.7rem);
+    margin-top: 0.45rem;
+    margin-left: -0.75rem;
     padding: 0.15rem;
-    cursor: pointer;
-    transform: rotate(-10deg);
+    color: #b91c1c;
+    background: rgba(253, 249, 240, 0.82);
+    border: 1.8px solid rgba(185, 28, 28, 0.85);
+    border-radius: 999px;
     box-shadow: inset 0 0 0 2px rgba(185, 28, 28, 0.22);
+    transform: rotate(-10deg);
     transition:
       transform 0.2s ease,
       background-color 0.2s ease,
       box-shadow 0.2s ease;
+    cursor: pointer;
   }
 
   .nyl-postmark-btn:hover {
     background: rgba(185, 28, 28, 0.12);
-    transform: rotate(-6deg) scale(1.05);
     box-shadow:
       inset 0 0 0 2px rgba(185, 28, 28, 0.35),
       0 0 0 3px rgba(185, 28, 28, 0.14);
+    transform: rotate(-6deg) scale(1.05);
   }
 
   .nyl-postmark-btn:focus-visible {
@@ -248,20 +246,20 @@
   .nyl-postmark-top {
     font-size: 0.56rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
     line-height: 1;
+    letter-spacing: 0.12em;
   }
 
   .nyl-postmark-date {
     width: 88%;
     padding: 0.1rem 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-align: center;
     border-top: 1px solid rgba(185, 28, 28, 0.65);
     border-bottom: 1px solid rgba(185, 28, 28, 0.65);
-    font-size: 0.58rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-weight: 700;
-    text-align: center;
-    line-height: 1.1;
   }
 
   .nyl-postmark-bot {
@@ -280,9 +278,9 @@
   .nyl-postcard-label {
     font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
     font-size: 0.64rem;
+    font-weight: 700;
     letter-spacing: 0.28em;
     color: #b91c1c;
-    font-weight: 700;
   }
 
   .nyl-postal-boxes {
@@ -297,17 +295,17 @@
   }
 
   .nyl-postal-cell {
-    width: clamp(1.15rem, 4.4vw, 1.42rem);
-    height: clamp(1.65rem, 6vw, 1.95rem);
     display: grid;
     place-items: center;
-    border-radius: 0.16rem;
-    background: rgba(255, 255, 255, 0.65);
-    color: #291a16;
+    width: clamp(1.15rem, 4.4vw, 1.42rem);
+    height: clamp(1.65rem, 6vw, 1.95rem);
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: clamp(0.84rem, 3vw, 1.02rem);
     font-weight: 700;
     font-variant-numeric: tabular-nums;
+    color: #291a16;
+    background: rgba(255, 255, 255, 0.65);
+    border-radius: 0.16rem;
   }
 
   .nyl-postal-major .nyl-postal-cell {
@@ -327,11 +325,11 @@
 
   /* 中央縦書きエリア（左: メッセージ / 中央: 宛名 / 右: 架空住所） */
   .nyl-front-main {
-    flex: 1;
-    min-height: 0;
     display: grid;
+    flex: 1;
     grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr) minmax(0, 0.72fr);
     gap: 0.35rem;
+    min-height: 0;
     padding: 0.85rem 0.15rem 0.6rem;
     font-family:
       "Shippori Mincho", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN",
@@ -339,57 +337,57 @@
   }
 
   .nyl-vcol {
-    min-width: 0;
-    min-height: 0;
     display: flex;
     justify-content: center;
+    min-width: 0;
+    min-height: 0;
     overflow: hidden;
   }
 
   .nyl-vcol-message {
-    align-items: flex-end;
     justify-content: flex-start;
+    align-items: flex-end;
     padding-bottom: 0.25rem;
   }
 
   .nyl-vcol-recipient {
-    align-items: center;
     justify-content: center;
+    align-items: center;
   }
 
   .nyl-vcol-address {
-    align-items: flex-start;
     justify-content: flex-end;
+    align-items: flex-start;
     padding-top: 0.1rem;
   }
 
   .nyl-vertical-message {
-    margin: 0;
-    max-height: 100%;
     max-width: 100%;
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    white-space: pre-line;
+    max-height: 100%;
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
     font-size: clamp(0.72rem, 2.5vw, 0.86rem);
     line-height: 1.72;
     letter-spacing: 0.06em;
+    writing-mode: vertical-rl;
+    white-space: pre-line;
     color: #3f2b22;
-    overflow-x: auto;
-    overflow-y: hidden;
+    text-orientation: mixed;
   }
 
   .nyl-vertical-recipient {
-    margin: 0;
-    max-height: 100%;
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    font-size: clamp(1.2rem, 4.5vw, 1.62rem);
-    font-weight: 700;
-    letter-spacing: 0.16em;
-    line-height: 1.3;
-    color: #1f1411;
     display: flex;
     align-items: center;
+    max-height: 100%;
+    margin: 0;
+    font-size: clamp(1.2rem, 4.5vw, 1.62rem);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.16em;
+    writing-mode: vertical-rl;
+    color: #1f1411;
+    text-orientation: mixed;
   }
 
   .nyl-honorific {
@@ -398,14 +396,14 @@
   }
 
   .nyl-vertical-address {
-    margin: 0;
     max-height: 100%;
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
+    margin: 0;
     font-size: clamp(0.74rem, 2.6vw, 0.88rem);
     line-height: 1.6;
     letter-spacing: 0.1em;
+    writing-mode: vertical-rl;
     color: #4a352b;
+    text-orientation: mixed;
   }
 
   /* 下部：お年玉番号ボタン */
@@ -421,14 +419,14 @@
     align-items: center;
     gap: 0.55rem;
     padding: 0.36rem 0.85rem;
-    border-radius: 0.35rem;
-    border: 1.5px solid rgba(185, 28, 28, 0.72);
-    background: rgba(185, 28, 28, 0.06);
     color: #7f1d1d;
-    cursor: pointer;
+    background: rgba(185, 28, 28, 0.06);
+    border: 1.5px solid rgba(185, 28, 28, 0.72);
+    border-radius: 0.35rem;
     transition:
       background-color 0.18s ease,
       transform 0.15s ease;
+    cursor: pointer;
   }
 
   .nyl-lottery-btn:hover {
@@ -443,12 +441,12 @@
 
   .nyl-lottery-badge {
     padding: 0.1rem 0.38rem;
-    border-radius: 0.2rem;
-    background: #b91c1c;
-    color: #fffaf0;
     font-size: 0.64rem;
     font-weight: 700;
     letter-spacing: 0.08em;
+    color: #fffaf0;
+    background: #b91c1c;
+    border-radius: 0.2rem;
   }
 
   .nyl-lottery-code {
@@ -460,14 +458,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     .nyl-face {
-      backface-visibility: visible;
       -webkit-backface-visibility: visible;
+      backface-visibility: visible;
       transition: opacity 0.2s ease;
     }
 
     :global(.nyl-card-body.flipped) .nyl-face-front {
-      opacity: 0;
       visibility: hidden;
+      opacity: 0;
       pointer-events: none;
     }
 

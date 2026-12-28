@@ -1,2 +1,12 @@
 [fmt]
-ignorePatterns = ["node_modules/**", "dist*/**", "README/CHANGELOG.md"]
+sortPackageJson = true
+jsdoc = true
+ignorePatterns = [
+  "node_modules/**",
+  "dist*/**",
+  ".astro/**",
+  "README/CHANGELOG.md",
+]
+
+[fmt.sortImports]
+newlinesBetween = false

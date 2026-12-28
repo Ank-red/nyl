@@ -1,6 +1,4 @@
-/**
- * 未知データ検証・プロトタイプ汚染防御・Base64URL 変換の共通セキュリティ補助
- */
+/** 未知データ検証・プロトタイプ汚染防御・Base64URL 変換の共通セキュリティ補助 */
 
 import {
   base64UrlToBytes as base64UrlToBytesBase,
@@ -13,18 +11,14 @@ export { bytesToBase64Url };
 /** パディング無し RFC 4648 base64url 許可文字パターン */
 const BASE64URL_PATTERN = /^[A-Za-z0-9_-]*$/;
 
-/**
- * 値が配列でない非 null オブジェクト（プレーンレコード候補）か判定する。
- */
+/** 値が配列でない非 null オブジェクト（プレーンレコード候補）か判定する。 */
 export function isPlainRecord(
   value: unknown,
 ): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/**
- * オブジェクト自身がプロトタイプ汚染の危険キー（`__proto__` / `constructor` / `prototype`）を持つか検査する。
- */
+/** オブジェクト自身がプロトタイプ汚染の危険キー（`__proto__` / `constructor` / `prototype`）を持つか検査する。 */
 export function hasForbiddenObjectKey(
   record: Record<string, unknown>,
 ): boolean {
@@ -36,19 +30,14 @@ export function hasForbiddenObjectKey(
   return false;
 }
 
-/**
- * オブジェクトキーがプロトタイプ汚染に悪用される禁止キーでないことを検証し、該当時は例外を送出する。
- */
+/** オブジェクトキーがプロトタイプ汚染に悪用される禁止キーでないことを検証し、該当時は例外を送出する。 */
 export function assertSafeObjectKey(key: string, label: string): void {
   if (FORBIDDEN_OBJECT_KEYS.has(key)) {
     throw new Error(`${label} に不正なキーが含まれています。`);
   }
 }
 
-/**
- * パディング無し RFC 4648 base64url 文字列をバイト配列へデコードする。
- * 不正文字または不正長の場合は例外を送出する。
- */
+/** パディング無し RFC 4648 base64url 文字列をバイト配列へデコードする。 不正文字または不正長の場合は例外を送出する。 */
 export function base64UrlToBytes(encoded: string): Uint8Array<ArrayBuffer> {
   if (typeof encoded !== "string" || !BASE64URL_PATTERN.test(encoded)) {
     throw new Error("Invalid base64url characters");

@@ -9,9 +9,7 @@ const pkg = JSON.parse(
   readFileSync(path.resolve(rootDir, "package.json"), "utf8"),
 );
 
-/**
- * README 内の `./README/img/*.svg` をビルド時に base64 データ URI へインライン展開する。
- */
+/** README 内の `./README/img/*.svg` をビルド時に base64 データ URI へインライン展開する。 */
 function resolveReadmeLocalSvgAssets(markdown, baseDir) {
   const imgDir = path.resolve(baseDir, "README", "img");
   const pattern =
@@ -47,6 +45,9 @@ export default defineConfig({
   output: "static",
   integrations: [svelte()],
   vite: {
+    css: {
+      transformer: "lightningcss",
+    },
     define: {
       __APP_TITLE__: JSON.stringify(pkg.appTitle ?? "ANKRED Nyl"),
       __APP_VERSION__: JSON.stringify(pkg.version ?? "1.0.0-pre.1"),

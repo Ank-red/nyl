@@ -1,6 +1,4 @@
-/**
- * 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック
- */
+/** 公開年賀状のルート解析・元旦解禁判定・カウントダウン整形・復号・おみくじ抽選ロジック */
 
 import { decryptBoxPayload } from "./boxCrypto.ts";
 import { CARD_ARCHIVE, getCardByYear } from "./cardArchive.ts";
@@ -133,9 +131,7 @@ function normalizeQuerySearch(search: string): string {
   return search.startsWith("?") ? search : `?${search}`;
 }
 
-/**
- * URL のパス・クエリ・ハッシュから私書箱 ID・復号鍵・プレビュー要求・指定年を抽出する
- */
+/** URL のパス・クエリ・ハッシュから私書箱 ID・復号鍵・プレビュー要求・指定年を抽出する */
 export function parseCardRoute(
   pathname: string,
   search: string,
@@ -186,9 +182,7 @@ export function parseCardRoute(
   };
 }
 
-/**
- * 指定年の元旦 0:00:00（JST / UTC+9）の UNIX ミリ秒を返す
- */
+/** 指定年の元旦 0:00:00（JST / UTC+9）の UNIX ミリ秒を返す */
 export function getNewYearUnlockTimestampMs(year: number): number {
   return Date.UTC(year - 1, 11, 31, 15, 0, 0);
 }
@@ -209,9 +203,7 @@ export function isYearUnlocked(
   return nowMs >= getNewYearUnlockTimestampMs(year);
 }
 
-/**
- * 目標時刻までの残り時間を日・時・分・秒・ミリ秒へ分解する
- */
+/** 目標時刻までの残り時間を日・時・分・秒・ミリ秒へ分解する */
 export function formatCountdownParts(
   targetMs: number,
   nowMs: number,
@@ -234,9 +226,7 @@ export function formatCountdownParts(
   };
 }
 
-/**
- * 値が EncryptedBoxEnvelope 契約を満たしているか検査する型ガード
- */
+/** 値が EncryptedBoxEnvelope 契約を満たしているか検査する型ガード */
 export function isEncryptedBoxEnvelope(
   value: unknown,
 ): value is EncryptedBoxEnvelope {
@@ -304,8 +294,8 @@ function parseDecryptedBoxPayload(value: unknown): DecryptedBoxPayload | null {
 /**
  * 公開私書箱の AES-256-GCM エンベロープをブラウザ内で復号する
  *
- * 暗号検証・AAD 束縛（`BOX_AAD_PREFIX + boxId`）・Base64URL デコードは `boxCrypto.ts` へ共通化している。
- * 鍵不一致・改ざん・形式不正時は例外を投げず `null` を返す。
+ * 暗号検証・AAD 束縛（`BOX_AAD_PREFIX + boxId`）・Base64URL デコードは `boxCrypto.ts`
+ * へ共通化している。 鍵不一致・改ざん・形式不正時は例外を投げず `null` を返す。
  */
 export async function decryptPublicBoxEnvelope(
   boxId: string,
@@ -338,9 +328,7 @@ function buildFallbackYearGreeting(year: number): YearGreetingPayload {
   };
 }
 
-/**
- * 鍵なしアクセス・未存在 ID・復号失敗時に自然に切り替わる一般公開年賀状データを生成する
- */
+/** 鍵なしアクセス・未存在 ID・復号失敗時に自然に切り替わる一般公開年賀状データを生成する */
 export function createFallbackPublicGreeting(
   year: number,
 ): DecryptedBoxPayload {
@@ -367,9 +355,7 @@ export function createFallbackPublicGreeting(
   };
 }
 
-/**
- * ペイロードから指定年の挨拶データを取り出す（未登録年時は一般公開文面へフォールバック）
- */
+/** ペイロードから指定年の挨拶データを取り出す（未登録年時は一般公開文面へフォールバック） */
 export function getGreetingForYear(
   payload: DecryptedBoxPayload,
   year: number,
@@ -381,9 +367,7 @@ export function getGreetingForYear(
   return buildFallbackYearGreeting(year);
 }
 
-/**
- * 郵便番号文字列から 7 桁枠向けの数字配列（長さ 7）を生成する
- */
+/** 郵便番号文字列から 7 桁枠向けの数字配列（長さ 7）を生成する */
 export function splitPostalCodeDigits(postalCode: string): string[] {
   const normalized = postalCode
     .replace(/[０-９]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0))
@@ -404,9 +388,7 @@ function hashSeedFnv1a(seed: string): number {
   return hash >>> 0;
 }
 
-/**
- * 新春おみくじを抽選する（seedInput 指定時は決定論的、未指定時は乱数抽選）
- */
+/** 新春おみくじを抽選する（seedInput 指定時は決定論的、未指定時は乱数抽選） */
 export function drawOmikuji(seedInput?: string): OmikujiResult {
   const count = OMIKUJI_TABLE.length;
   let index: number;

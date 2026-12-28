@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 管理画面の E2EE 台帳同期・一括公開・ローカル JSON バックアップパネル
-   */
+  /** 管理画面の E2EE 台帳同期・一括公開・ローカル JSON バックアップパネル */
 
   import { adminState } from "../states/adminState.svelte.ts";
 
@@ -181,9 +179,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
+    min-width: 0;
     margin: 0;
     padding: 1rem;
-    min-width: 0;
   }
 
   .panel-card :global(> *) {
@@ -193,8 +191,8 @@
   .panel-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -224,48 +222,48 @@
   }
 
   .sync-badge {
+    padding: 0.15rem 0.55rem;
     font-size: 0.72rem;
     font-weight: 700;
-    padding: 0.15rem 0.55rem;
-    border-radius: 999px;
-    background: var(--surface-container-high);
     color: var(--on-surface-variant);
+    background: var(--surface-container-high);
+    border-radius: 999px;
   }
 
   .sync-badge-syncing {
-    background: var(--secondary-container);
     color: var(--on-secondary-container);
+    background: var(--secondary-container);
   }
 
   .sync-badge-success {
-    background: var(--primary-container);
     color: var(--on-primary-container);
+    background: var(--primary-container);
   }
 
   .sync-badge-conflict,
   .sync-badge-error {
-    background: var(--error-container);
     color: var(--on-error-container);
+    background: var(--error-container);
   }
 
   .sync-status-line {
     margin: 0;
-    font-size: 0.8rem;
     padding: 0.5rem 0.75rem;
-    border-radius: 0.5rem;
+    font-size: 0.8rem;
     background: var(--surface-container);
+    border-radius: 0.5rem;
   }
 
   .sync-time {
-    opacity: 0.75;
     font-size: 0.74rem;
+    opacity: 0.75;
   }
 
   .backup-actions {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -273,12 +271,12 @@
     position: absolute;
     width: 1px;
     height: 1px;
-    padding: 0;
     margin: -1px;
+    padding: 0;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+    clip: rect(0, 0, 0, 0);
   }
 
   @media (max-width: 600px) {

@@ -1,6 +1,4 @@
-/**
- * 私書箱および管理台帳の Web Crypto AES-256-GCM／PBKDF2 暗号化・復号・定数時間認証
- */
+/** 私書箱および管理台帳の Web Crypto AES-256-GCM／PBKDF2 暗号化・復号・定数時間認証 */
 
 import { constantTimeEqual } from "@ankred/toolkit-dev/crypto";
 import {
@@ -151,17 +149,15 @@ function assertValidBoxId(boxId: string): void {
   }
 }
 
-/**
- * 256-bit（32 バイト）の暗号学的乱数鍵を生成し、43 文字の base64url 文字列として返す。
- */
+/** 256-bit（32 バイト）の暗号学的乱数鍵を生成し、43 文字の base64url 文字列として返す。 */
 export function generateBoxKeyBase64Url(): string {
   const keyBytes = crypto.getRandomValues(new Uint8Array(AES_256_KEY_BYTES));
   return bytesToBase64Url(keyBytes);
 }
 
 /**
- * 私書箱ペイロードを AES-256-GCM で暗号化する。
- * 呼び出しごとに必ず新規 12 バイト CSPRNG IV を生成し、AAD に `BOX_AAD_PREFIX + boxId` を束縛する。
+ * 私書箱ペイロードを AES-256-GCM で暗号化する。 呼び出しごとに必ず新規 12 バイト CSPRNG IV を生成し、AAD に
+ * `BOX_AAD_PREFIX + boxId` を束縛する。
  */
 export async function encryptBoxPayload(
   boxId: string,
@@ -203,9 +199,7 @@ export async function encryptBoxPayload(
   };
 }
 
-/**
- * 暗号化私書箱エンベロープを AES-256-GCM で検証・復号し、ペイロード構造を検査して返す。
- */
+/** 暗号化私書箱エンベロープを AES-256-GCM で検証・復号し、ペイロード構造を検査して返す。 */
 export async function decryptBoxPayload(
   boxId: string,
   keyBase64Url: string,
@@ -287,8 +281,8 @@ async function deriveVaultAesKey(
 }
 
 /**
- * 管理台帳ペイロードを PBKDF2-HMAC-SHA256 + AES-256-GCM で暗号化する。
- * 呼び出しごとに必ず新規 16 バイト salt・新規 12 バイト IV を生成し、反復回数は最低 210,000 回を強制する。
+ * 管理台帳ペイロードを PBKDF2-HMAC-SHA256 + AES-256-GCM で暗号化する。 呼び出しごとに必ず新規 16 バイト
+ * salt・新規 12 バイト IV を生成し、反復回数は最低 210,000 回を強制する。
  */
 export async function encryptAdminVault(
   passphrase: string,
@@ -341,9 +335,7 @@ export async function encryptAdminVault(
   };
 }
 
-/**
- * 暗号化管理台帳エンベロープを PBKDF2-HMAC-SHA256 + AES-256-GCM で検証・復号する。
- */
+/** 暗号化管理台帳エンベロープを PBKDF2-HMAC-SHA256 + AES-256-GCM で検証・復号する。 */
 export async function decryptAdminVault(
   passphrase: string,
   envelope: EncryptedVaultEnvelope,
@@ -407,8 +399,8 @@ export async function decryptAdminVault(
 }
 
 /**
- * `Authorization: Bearer <token>` と期待するシークレットを、
- * 双方 SHA-256 で固定 32 バイト化した上で定数時間（全バイト XOR 累積）比較する。
+ * `Authorization: Bearer <token>` と期待するシークレットを、 双方 SHA-256 で固定 32
+ * バイト化した上で定数時間（全バイト XOR 累積）比較する。
  */
 export async function verifyBearerTokenConstantTime(
   authHeader: string | null,

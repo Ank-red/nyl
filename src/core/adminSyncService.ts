@@ -1,6 +1,4 @@
-/**
- * 管理画面 `/admin` のリモート E2EE 台帳同期・個別私書箱一括公開オーケストレーション
- */
+/** 管理画面 `/admin` のリモート E2EE 台帳同期・個別私書箱一括公開オーケストレーション */
 
 import {
   AdminApiError,
@@ -94,9 +92,7 @@ export type PublishSyncOutcome =
       kind: "failed";
     });
 
-/**
- * リモート E2EE 管理台帳を取得・復号し、UI 反映用の結果モデルを返す。
- */
+/** リモート E2EE 管理台帳を取得・復号し、UI 反映用の結果モデルを返す。 */
 export async function executePullRemoteVault(
   connection: AdminSyncConnection,
 ): Promise<PullSyncOutcome> {
@@ -138,9 +134,7 @@ export async function executePullRemoteVault(
   }
 }
 
-/**
- * 管理台帳をゼロ知識暗号化してリモート保存し、楽観ロック競合を含む結果モデルを返す。
- */
+/** 管理台帳をゼロ知識暗号化してリモート保存し、楽観ロック競合を含む結果モデルを返す。 */
 export async function executePushRemoteVault(
   connection: AdminSyncConnection,
   expectedRevision: number,
@@ -175,9 +169,7 @@ export async function executePushRemoteVault(
   }
 }
 
-/**
- * 全宛先の公開用私書箱を毎回新規 IV で暗号化して一括公開し、結果モデルを返す。
- */
+/** 全宛先の公開用私書箱を毎回新規 IV で暗号化して一括公開し、結果モデルを返す。 */
 export async function executePublishAllBoxes(
   connection: Pick<AdminSyncConnection, "baseUrl" | "adminToken" | "fetchFn">,
   recipients: readonly AdminRecipientEntry[],
@@ -221,10 +213,7 @@ function extractErrorMessage(error: unknown, fallback: string): string {
   return error instanceof Error ? error.message : fallback;
 }
 
-/**
- * ブラウザの Clipboard API を用いてテキストを安全にコピーする。
- * 成功時は `true`、利用不可または失敗時は `false` を返す。
- */
+/** ブラウザの Clipboard API を用いてテキストを安全にコピーする。 成功時は `true`、利用不可または失敗時は `false` を返す。 */
 export async function copyTextToClipboard(text: string): Promise<boolean> {
   try {
     if (
@@ -241,9 +230,7 @@ export async function copyTextToClipboard(text: string): Promise<boolean> {
   }
 }
 
-/**
- * 既存の宛先一覧と除外郵便番号から使用済み架空郵便番号集合を集計する。
- */
+/** 既存の宛先一覧と除外郵便番号から使用済み架空郵便番号集合を集計する。 */
 export function collectUsedPostalCodes(
   recipients: readonly AdminRecipientEntry[],
   extraExclude?: string,

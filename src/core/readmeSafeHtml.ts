@@ -1,6 +1,4 @@
-/**
- * `@ankred/toolkit-dev/readme` へ委譲する案内用 Markdown 安全 HTML 変換・URL サニタイズ
- */
+/** `@ankred/toolkit-dev/readme` へ委譲する案内用 Markdown 安全 HTML 変換・URL サニタイズ */
 
 import {
   renderSafeReadmeMarkdown,
@@ -25,17 +23,17 @@ const REPO_RELATIVE_LINK_MAP: Readonly<Record<string, string>> = {
 const INLINE_IMAGE_HOST_BASE = "nyl-inline-svg.invalid";
 
 /**
- * 危険スキーム（javascript / vbscript / data / file / blob / プロトコル相対 //）を遮断する。
- * 実装本体は `@ankred/toolkit-dev/readme` へ共通化している。
+ * 危険スキーム（javascript / vbscript / data / file / blob / プロトコル相対 //）を遮断する。 実装本体は
+ * `@ankred/toolkit-dev/readme` へ共通化している。
  */
 export function sanitizeGuideUrl(rawUrl: string): string | null {
   return sanitizeReadmeUrl(rawUrl);
 }
 
 /**
- * 画像埋め込み（`img[src]`）専用 URL サニタイズ。
- * 厳格な `data:image/svg+xml;base64,[A-Za-z0-9+/=]+` のみ追加許可し、
- * それ以外の `data:` URI（`data:text/html` や非 base64 SVG 等）は引き続き拒否する。
+ * 画像埋め込み（`img[src]`）専用 URL サニタイズ。 厳格な
+ * `data:image/svg+xml;base64,[A-Za-z0-9+/=]+` のみ追加許可し、 それ以外の `data:`
+ * URI（`data:text/html` や非 base64 SVG 等）は引き続き拒否する。
  */
 export function sanitizeGuideImageUrl(rawUrl: string): string | null {
   if (/[\u0000-\u001f\u007f]/.test(rawUrl)) {
@@ -49,8 +47,8 @@ export function sanitizeGuideImageUrl(rawUrl: string): string | null {
 }
 
 /**
- * Markdown 本文を XSS 無害化済み HTML へ変換する。
- * 厳格な base64 SVG 画像埋め込みを安全に維持し、公開画面で 404 となるリポジトリ相対リンクを GitHub `prime` URL へ解決する。
+ * Markdown 本文を XSS 無害化済み HTML へ変換する。 厳格な base64 SVG 画像埋め込みを安全に維持し、公開画面で 404
+ * となるリポジトリ相対リンクを GitHub `prime` URL へ解決する。
  */
 export function renderSafeReadmeHtml(markdown: string): string {
   const cleaned = markdown.replace(/\u0000/g, "");

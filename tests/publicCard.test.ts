@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { getCardByYear } from "../src/core/cardArchive.ts";
 import {
-  OMIKUJI_TABLE,
   createFallbackPublicGreeting,
   decryptPublicBoxEnvelope,
   drawOmikuji,
@@ -8,6 +8,7 @@ import {
   getGreetingForYear,
   getNewYearUnlockTimestampMs,
   isYearUnlocked,
+  OMIKUJI_TABLE,
   parseCardRoute,
   splitPostalCodeDigits,
 } from "../src/core/publicCardLogic.ts";
@@ -16,7 +17,6 @@ import type {
   DecryptedBoxPayload,
   EncryptedBoxEnvelope,
 } from "../src/core/types.ts";
-import { getCardByYear } from "../src/core/cardArchive.ts";
 
 function encodeBase64Url(bytes: Uint8Array): string {
   let binary = "";

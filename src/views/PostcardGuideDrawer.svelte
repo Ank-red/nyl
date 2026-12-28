@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 公開年賀状の案内・歴代アーカイブ一覧・安全化 README 表示ドロワー
-   */
+  /** 公開年賀状の案内・歴代アーカイブ一覧・安全化 README 表示ドロワー */
 
   import type { CardArchiveEntry } from "../core/types.ts";
 
@@ -152,9 +150,9 @@
   .nyl-drawer-backdrop {
     position: fixed;
     inset: 0;
-    border: none;
     padding: 0;
     background: rgba(10, 7, 8, 0.68);
+    border: none;
     backdrop-filter: blur(4px);
     cursor: pointer;
   }
@@ -162,12 +160,12 @@
   .nyl-drawer-panel {
     position: relative;
     z-index: 1;
-    width: min(92vw, 430px);
-    height: 100dvh;
     display: flex;
     flex-direction: column;
-    background: linear-gradient(180deg, #1d1416 0%, #140e10 100%);
+    width: min(92vw, 430px);
+    height: 100dvh;
     color: #f5efe6;
+    background: linear-gradient(180deg, #1d1416 0%, #140e10 100%);
     border-left: 1px solid rgba(212, 163, 83, 0.25);
     box-shadow: -20px 0 50px rgba(0, 0, 0, 0.55);
     animation: nyl-slide-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -184,8 +182,8 @@
 
   .nyl-drawer-header {
     display: flex;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.75rem;
     padding: 1rem 1.2rem;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
@@ -206,21 +204,21 @@
   }
 
   .nyl-drawer-version {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.72rem;
     color: rgba(245, 239, 230, 0.62);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
 
   .nyl-drawer-close {
+    flex-shrink: 0;
     width: 2.15rem;
     height: 2.15rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
-    color: #f5efe6;
     font-size: 0.95rem;
+    color: #f5efe6;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
     cursor: pointer;
-    flex-shrink: 0;
   }
 
   .nyl-drawer-close:hover {
@@ -233,12 +231,12 @@
   }
 
   .nyl-drawer-content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 1.15rem 1.2rem 2rem;
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: 1.4rem;
+    padding: 1.15rem 1.2rem 2rem;
+    overflow-y: auto;
   }
 
   .nyl-section {
@@ -256,13 +254,13 @@
   }
 
   .nyl-card-meta {
-    padding: 0.95rem 1rem;
-    border-radius: 0.75rem;
-    background: rgba(255, 255, 255, 0.045);
-    border: 1px solid rgba(255, 255, 255, 0.1);
     display: flex;
     flex-direction: column;
     gap: 0.45rem;
+    padding: 0.95rem 1rem;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0.75rem;
   }
 
   .nyl-card-meta-title {
@@ -292,18 +290,18 @@
   }
 
   .nyl-download-link {
-    margin-top: 0.5rem;
     display: inline-flex;
-    align-items: center;
     justify-content: center;
+    align-items: center;
+    margin-top: 0.5rem;
     padding: 0.58rem 0.95rem;
-    border-radius: 0.55rem;
-    background: #b91c1c;
-    border: 1px solid rgba(252, 211, 77, 0.45);
-    color: #fffaf0;
-    text-decoration: none;
     font-size: 0.82rem;
     font-weight: 600;
+    text-decoration: none;
+    color: #fffaf0;
+    background: #b91c1c;
+    border: 1px solid rgba(252, 211, 77, 0.45);
+    border-radius: 0.55rem;
   }
 
   .nyl-download-link:hover {
@@ -318,12 +316,12 @@
   .nyl-sealed-note {
     margin: 0.45rem 0 0;
     padding: 0.6rem 0.75rem;
-    border-radius: 0.55rem;
-    background: rgba(245, 158, 11, 0.11);
-    border: 1px dashed rgba(245, 158, 11, 0.45);
     font-size: 0.78rem;
     line-height: 1.55;
     color: #fde68a;
+    background: rgba(245, 158, 11, 0.11);
+    border: 1px dashed rgba(245, 158, 11, 0.45);
+    border-radius: 0.55rem;
   }
 
   .nyl-year-chips {
@@ -337,14 +335,14 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0.44rem 0.78rem;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(255, 255, 255, 0.05);
-    color: #f5efe6;
     font-size: 0.82rem;
     font-weight: 600;
-    cursor: pointer;
     font-variant-numeric: tabular-nums;
+    color: #f5efe6;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    cursor: pointer;
   }
 
   .nyl-year-chip:hover {
@@ -352,9 +350,9 @@
   }
 
   .nyl-year-chip.active {
+    color: #fef3c7;
     background: rgba(185, 28, 28, 0.45);
     border-color: #fcd34d;
-    color: #fef3c7;
   }
 
   .nyl-year-chip:focus-visible {
@@ -365,19 +363,19 @@
   .nyl-chip-swatch {
     width: 0.55rem;
     height: 0.55rem;
-    border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 999px;
   }
 
   .nyl-readme {
     padding: 0.95rem 1rem;
-    border-radius: 0.75rem;
-    background: rgba(255, 255, 255, 0.035);
-    border: 1px solid rgba(255, 255, 255, 0.08);
     font-size: 0.82rem;
     line-height: 1.72;
-    color: rgba(245, 239, 230, 0.85);
     overflow-wrap: anywhere;
+    color: rgba(245, 239, 230, 0.85);
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.75rem;
   }
 
   .nyl-readme :global(h1),
@@ -385,8 +383,8 @@
   .nyl-readme :global(h3),
   .nyl-readme :global(h4) {
     margin: 1rem 0 0.45rem;
-    color: #fef3c7;
     line-height: 1.4;
+    color: #fef3c7;
   }
 
   .nyl-readme :global(h1) {
@@ -413,18 +411,18 @@
 
   .nyl-readme :global(code) {
     padding: 0.1rem 0.32rem;
-    border-radius: 0.3rem;
-    background: rgba(255, 255, 255, 0.1);
-    color: #fde68a;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.78rem;
+    color: #fde68a;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 0.3rem;
   }
 
   .nyl-readme :global(pre) {
-    overflow-x: auto;
     padding: 0.65rem 0.75rem;
-    border-radius: 0.5rem;
+    overflow-x: auto;
     background: rgba(0, 0, 0, 0.35);
+    border-radius: 0.5rem;
   }
 
   .nyl-readme :global(pre code) {
@@ -433,8 +431,8 @@
   }
 
   .nyl-readme :global(a) {
-    color: #fca5a5;
     text-decoration: underline;
+    color: #fca5a5;
   }
 
   .nyl-readme :global(img) {

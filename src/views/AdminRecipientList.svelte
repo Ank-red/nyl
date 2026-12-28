@@ -1,11 +1,9 @@
 <script lang="ts">
-  /**
-   * 管理画面の宛先一覧・検索・送付状態フィルタパネル
-   */
+  /** 管理画面の宛先一覧・検索・送付状態フィルタパネル */
 
+  import type { AdminRecipientEntry } from "../core/types.ts";
   import { adminState } from "../states/adminState.svelte.ts";
   import type { SentFilterMode } from "../states/adminState.svelte.ts";
-  import type { AdminRecipientEntry } from "../core/types.ts";
 
   interface Props {
     originUrl: string;
@@ -149,9 +147,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
+    min-width: 0;
     margin: 0;
     padding: 1rem;
-    min-width: 0;
   }
 
   .panel-card :global(> *) {
@@ -161,8 +159,8 @@
   .panel-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -180,48 +178,48 @@
 
   .search-field,
   .status-filter-field {
-    margin: 0;
     min-width: 0;
+    margin: 0;
   }
 
   .empty-list-message {
     margin: 0.25rem 0;
-    font-size: 0.85rem;
-    opacity: 0.78;
     padding: 0.75rem;
-    border-radius: 0.5rem;
+    font-size: 0.85rem;
     background: var(--surface-container);
+    border-radius: 0.5rem;
+    opacity: 0.78;
   }
 
   .recipient-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
     max-height: 18rem;
+    margin: 0;
+    padding: 0;
     overflow-y: auto;
+    list-style: none;
   }
 
   .recipient-row {
     display: flex;
     align-items: center;
     gap: 0.45rem;
-    padding: 0.35rem 0.5rem;
-    border-radius: 0.6rem;
-    border: 1px solid var(--outline-variant);
-    background: var(--surface-container-lowest);
     min-width: 0;
+    padding: 0.35rem 0.5rem;
+    background: var(--surface-container-lowest);
+    border: 1px solid var(--outline-variant);
+    border-radius: 0.6rem;
   }
 
   .recipient-row.is-selected {
-    border-color: var(--primary);
     background: color-mix(
       in srgb,
       var(--primary-container) 35%,
       var(--surface)
     );
+    border-color: var(--primary);
   }
 
   .sent-checkbox {
@@ -230,50 +228,50 @@
 
   .recipient-select-btn {
     flex: 1;
-    min-width: 0;
-    height: auto;
-    min-block-size: 2.5rem;
-    padding: 0.2rem 0.35rem;
     justify-content: space-between;
-    text-align: left;
     gap: 0.5rem;
+    min-width: 0;
+    min-block-size: 2.5rem;
+    height: auto;
+    padding: 0.2rem 0.35rem;
+    text-align: left;
     border-radius: 0.4rem !important;
   }
 
   .recipient-item-main {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
-    flex: 1;
     line-height: 1.3;
   }
 
   .recipient-item-meta {
+    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     font-size: 0.72rem;
     opacity: 0.74;
-    font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   }
 
   .sent-pill {
+    flex: none;
+    padding: 0.12rem 0.45rem;
     font-size: 0.68rem;
     font-weight: 700;
-    padding: 0.12rem 0.45rem;
-    border-radius: 999px;
-    background: var(--tertiary-container);
     color: var(--on-tertiary-container);
-    flex: none;
+    background: var(--tertiary-container);
+    border-radius: 999px;
   }
 
   .sent-pill-done {
-    background: var(--primary-container);
     color: var(--on-primary-container);
+    background: var(--primary-container);
   }
 
   .recipient-row-actions {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 0.125rem;
-    flex: none;
   }
 
   @media (max-width: 600px) {

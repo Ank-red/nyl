@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 管理画面の宛先詳細編集・固有架空住所再抽選・年別挨拶・共有 URL コピーパネル
-   */
+  /** 管理画面の宛先詳細編集・固有架空住所再抽選・年別挨拶・共有 URL コピーパネル */
 
   import { CARD_ARCHIVE } from "../core/cardArchive.ts";
   import { adminState } from "../states/adminState.svelte.ts";
@@ -283,9 +281,9 @@
     display: flex;
     flex-direction: column;
     gap: 0.85rem;
+    min-width: 0;
     margin: 0;
     padding: 1rem;
-    min-width: 0;
   }
 
   .panel-card :global(> *) {
@@ -295,8 +293,8 @@
   .panel-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -307,12 +305,12 @@
   }
 
   .box-id-badge {
+    padding: 0.15rem 0.5rem;
     font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     font-size: 0.72rem;
-    padding: 0.15rem 0.5rem;
-    border-radius: 0.35rem;
-    background: var(--surface-container-high);
     color: var(--on-surface-variant);
+    background: var(--surface-container-high);
+    border-radius: 0.35rem;
   }
 
   .form-grid-two {
@@ -333,17 +331,17 @@
     display: flex;
     flex-direction: column;
     gap: 0.65rem;
-    padding: 0.75rem;
-    border-radius: 0.65rem;
-    background: var(--surface-container);
     min-width: 0;
+    padding: 0.75rem;
+    background: var(--surface-container);
+    border-radius: 0.65rem;
   }
 
   .address-section-header {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 

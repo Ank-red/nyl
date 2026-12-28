@@ -1,6 +1,4 @@
-/**
- * 管理画面 `/admin` の Svelte 5 Runes 状態管理（IndexedDB 自動保存・編集・E2EE 同期・一括公開）
- */
+/** 管理画面 `/admin` の Svelte 5 Runes 状態管理（IndexedDB 自動保存・編集・E2EE 同期・一括公開） */
 
 import type {} from "svelte";
 import {
@@ -76,9 +74,18 @@ const EDITABLE_RECIPIENT_KEYS: ReadonlyArray<keyof RecipientEditablePatch> = [
 const DEFAULT_GREETING_MESSAGE =
   "謹んで新年のご挨拶を申し上げます。\n旧年中は大変お世話になりました。\n本年も変わらぬお付き合いのほどよろしくお願い申し上げます。";
 
+function createYearGreetingTemplate(year: number): YearGreetingPayload {
+  return {
+    year,
+    cardYear: getCardByYear(year).year,
+    message: DEFAULT_GREETING_MESSAGE,
+    lotteryNumber: generateLotteryNumber(year),
+  };
+}
+
 /**
- * `/admin` 管理画面の Svelte 5 Runes 状態管理クラス。
- * 永続化・バックアップ・リモート送信前には必ず `structuredClone($state.snapshot(...))` を通す。
+ * `/admin` 管理画面の Svelte 5 Runes 状態管理クラス。 永続化・バックアップ・リモート送信前には必ず
+ * `structuredClone($state.snapshot(...))` を通す。
  */
 class AdminDashboardState {
   vault = $state<AdminVaultPayload>(createEmptyAdminVault(CURRENT_NEW_YEAR));
@@ -163,16 +170,12 @@ class AdminDashboardState {
     return { total, sentCount, unsentCount: total - sentCount };
   });
 
-  /**
-   * IndexedDB / バックアップ / API 送信前に Svelte 5 `$state` Proxy を剥がしたディープクローンを返す。
-   */
+  /** IndexedDB / バックアップ / API 送信前に Svelte 5 `$state` Proxy を剥がしたディープクローンを返す。 */
   getCleanVaultSnapshot(): AdminVaultPayload {
     return structuredClone($state.snapshot(this.vault));
   }
 
-  /**
-   * 画面初期化：IndexedDB からローカル台帳を復元する。
-   */
+  /** 画面初期化：IndexedDB からローカル台帳を復元する。 */
   async init(): Promise<void> {
     if (this.isInitialized) return;
     try {
@@ -197,9 +200,7 @@ class AdminDashboardState {
     }
   }
 
-  /**
-   * 通知トーストを表示する。
-   */
+  /** 通知トーストを表示する。 */
   showToast(
     message: string,
     tone: "info" | "success" | "error" = "info",
@@ -222,9 +223,7 @@ class AdminDashboardState {
     this.toast = null;
   }
 
-  /**
-   * 新規宛先を追加し、一意な私書箱 ID・256-bit 鍵・固有架空住所・お年玉番号を自動発行する。
-   */
+  /** 新規宛先を追加し、一意な私書箱 ID・256-bit 鍵・固有架空住所・お年玉番号を自動発行する。 */
   addRecipient(): AdminRecipientEntry {
     const existingIds = new Set(this.vault.recipients.map((r) => r.id));
     let id = generateRecipientBoxId();
@@ -243,7 +242,7 @@ class AdminDashboardState {
       addressVertical: fictional.addressVertical,
       showAddress: true,
       sentYears: { [yearKey]: false },
-      years: { [yearKey]: this.createYearGreetingTemplate(this.targetYear) },
+      years: { [yearKey]: createYearGreetingTemplate(this.targetYear) },
       note: "",
       updatedAt: new Date().toISOString(),
     };
@@ -344,7 +343,7 @@ class AdminDashboardState {
     if (!entry) return;
     const yearKey = String(this.targetYear);
     const current =
-      entry.years[yearKey] ?? this.createYearGreetingTemplate(this.targetYear);
+      entry.years[yearKey] ?? createYearGreetingTemplate(this.targetYear);
     entry.years[yearKey] = {
       year: this.targetYear,
       cardYear: patch.cardYear ?? current.cardYear,
@@ -383,7 +382,7 @@ class AdminDashboardState {
     let addedCount = 0;
     for (const entry of this.vault.recipients) {
       if (!entry.years[nextYearKey]) {
-        entry.years[nextYearKey] = this.createYearGreetingTemplate(nextYear);
+        entry.years[nextYearKey] = createYearGreetingTemplate(nextYear);
         addedCount += 1;
       }
       if (entry.sentYears[nextYearKey] === undefined) {
@@ -543,15 +542,6 @@ class AdminDashboardState {
     this.persistChain = this.persistChain
       .then(() => saveLocalAdminVault(cleanSnapshot))
       .catch(() => this.showToast("ローカル自動保存に失敗しました。", "error"));
-  }
-
-  private createYearGreetingTemplate(year: number): YearGreetingPayload {
-    return {
-      year,
-      cardYear: getCardByYear(year).year,
-      message: DEFAULT_GREETING_MESSAGE,
-      lotteryNumber: generateLotteryNumber(year),
-    };
   }
 
   private async copyWithToast(

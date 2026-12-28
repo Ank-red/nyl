@@ -1,6 +1,5 @@
 import { describe, expect, test } from "bun:test";
 import {
-  MAX_VAULT_PBKDF2_ITERATIONS,
   base64UrlToBytes,
   bytesToBase64Url,
   decryptAdminVault,
@@ -8,6 +7,7 @@ import {
   encryptAdminVault,
   encryptBoxPayload,
   generateBoxKeyBase64Url,
+  MAX_VAULT_PBKDF2_ITERATIONS,
   verifyBearerTokenConstantTime,
 } from "../src/core/boxCrypto.ts";
 import { VAULT_PBKDF2_ITERATIONS } from "../src/core/types.ts";

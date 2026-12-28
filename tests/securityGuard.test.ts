@@ -1,6 +1,4 @@
-/**
- * セキュリティガード・プロトタイプ汚染防御・structuredClone Proxy トラップ検証テスト
- */
+/** セキュリティガード・プロトタイプ汚染防御・structuredClone Proxy トラップ検証テスト */
 
 import { describe, expect, test } from "bun:test";
 import { createProxyTrapMock } from "@ankred/toolkit-dev/testing";

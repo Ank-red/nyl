@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 公開年賀状の新春おみくじ結果モーダルダイアログ
-   */
+  /** 公開年賀状の新春おみくじ結果モーダルダイアログ */
 
   import type { OmikujiResult } from "../core/types.ts";
 
@@ -71,9 +69,9 @@
   .nyl-modal-backdrop {
     position: fixed;
     inset: 0;
-    border: none;
     padding: 0;
     background: rgba(12, 8, 9, 0.72);
+    border: none;
     backdrop-filter: blur(5px);
     cursor: pointer;
   }
@@ -82,10 +80,10 @@
     position: relative;
     z-index: 1;
     width: min(92vw, 360px);
-    border-radius: 1rem;
     padding: 0.7rem;
-    background: linear-gradient(170deg, #fffdf7 0%, #f5ead6 100%);
     color: #291a16;
+    background: linear-gradient(170deg, #fffdf7 0%, #f5ead6 100%);
+    border-radius: 1rem;
     box-shadow:
       0 24px 60px rgba(0, 0, 0, 0.55),
       0 0 0 1px rgba(212, 163, 83, 0.45);
@@ -104,36 +102,36 @@
   }
 
   .nyl-omikuji-frame {
-    border: 2px solid #b91c1c;
-    border-radius: 0.68rem;
-    padding: 1.35rem 1.2rem 1.2rem;
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
+    padding: 1.35rem 1.2rem 1.2rem;
     text-align: center;
-    position: relative;
+    border: 2px solid #b91c1c;
+    border-radius: 0.68rem;
   }
 
   .nyl-omikuji-kicker {
     margin: 0;
     font-size: 0.72rem;
+    font-weight: 700;
     letter-spacing: 0.14em;
     color: #991b1b;
-    font-weight: 700;
   }
 
   .nyl-omikuji-seal {
-    margin-top: 0.65rem;
+    display: grid;
+    place-items: center;
     width: 2.3rem;
     height: 2.3rem;
-    border-radius: 999px;
-    border: 1.5px solid #b91c1c;
-    color: #b91c1c;
+    margin-top: 0.65rem;
     font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
     font-size: 0.72rem;
     font-weight: 700;
-    display: grid;
-    place-items: center;
+    color: #b91c1c;
+    border: 1.5px solid #b91c1c;
+    border-radius: 999px;
   }
 
   .nyl-omikuji-rank {
@@ -141,9 +139,9 @@
     font-family: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
     font-size: 2rem;
     font-weight: 700;
+    line-height: 1.2;
     letter-spacing: 0.08em;
     color: #991b1b;
-    line-height: 1.2;
   }
 
   .nyl-omikuji-subtitle {
@@ -173,15 +171,15 @@
   }
 
   .nyl-omikuji-lucky {
-    margin-top: 1rem;
-    padding: 0.45rem 0.85rem;
-    border-radius: 999px;
-    background: rgba(185, 28, 28, 0.08);
-    border: 1px solid rgba(185, 28, 28, 0.22);
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
+    margin-top: 1rem;
+    padding: 0.45rem 0.85rem;
     font-size: 0.82rem;
+    background: rgba(185, 28, 28, 0.08);
+    border: 1px solid rgba(185, 28, 28, 0.22);
+    border-radius: 999px;
   }
 
   .nyl-lucky-label {
@@ -196,29 +194,29 @@
   }
 
   .nyl-omikuji-actions {
-    margin-top: 1.2rem;
-    width: 100%;
     display: flex;
     gap: 0.6rem;
+    width: 100%;
+    margin-top: 1.2rem;
   }
 
   .nyl-btn-redraw,
   .nyl-btn-close {
     flex: 1;
     padding: 0.62rem 0.9rem;
-    border-radius: 999px;
     font-size: 0.84rem;
     font-weight: 600;
-    cursor: pointer;
+    border-radius: 999px;
     transition:
       background-color 0.18s ease,
       border-color 0.18s ease;
+    cursor: pointer;
   }
 
   .nyl-btn-redraw {
-    border: 1px solid #991b1b;
-    background: #b91c1c;
     color: #fffaf0;
+    background: #b91c1c;
+    border: 1px solid #991b1b;
   }
 
   .nyl-btn-redraw:hover {
@@ -226,9 +224,9 @@
   }
 
   .nyl-btn-close {
-    border: 1px solid rgba(41, 26, 22, 0.28);
-    background: transparent;
     color: #291a16;
+    background: transparent;
+    border: 1px solid rgba(41, 26, 22, 0.28);
   }
 
   .nyl-btn-close:hover {

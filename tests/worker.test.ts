@@ -1,4 +1,5 @@
 import { describe, expect, spyOn, test } from "bun:test";
+import { handleWorkerRequest } from "../cloudflare/worker.ts";
 import {
   decryptBoxPayload,
   encryptAdminVault,
@@ -16,7 +17,6 @@ import type {
   PutVaultRequest,
   WorkerEnv,
 } from "../src/core/types.ts";
-import { handleWorkerRequest } from "../cloudflare/worker.ts";
 
 const TEST_ORIGIN = "https://nyl.example";
 const TEST_ADMIN_TOKEN = "mock-admin-token-at-least-16-chars";
@@ -25,6 +25,16 @@ interface MockEnvBundle {
   env: WorkerEnv;
   kvStore: Map<string, string>;
   assetRequests: string[];
+}
+
+function resolveMockFetchUrl(input: Request | URL | string): string {
+  if (typeof input === "string") {
+    return input;
+  }
+  if (input instanceof URL) {
+    return input.toString();
+  }
+  return input.url;
 }
 
 function createMockEnv(adminToken?: string): MockEnvBundle {
@@ -45,12 +55,7 @@ function createMockEnv(adminToken?: string): MockEnvBundle {
 
   const assets: AssetsBindingLike = {
     async fetch(input: Request | URL | string): Promise<Response> {
-      const targetUrl =
-        typeof input === "string"
-          ? input
-          : input instanceof URL
-            ? input.toString()
-            : input.url;
+      const targetUrl = resolveMockFetchUrl(input);
       assetRequests.push(targetUrl);
 
       const pathname = new URL(targetUrl).pathname;

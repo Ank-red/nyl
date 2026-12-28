@@ -1,6 +1,4 @@
-/**
- * Cloudflare Worker API エントリポイント（私書箱配信・Fail-Closed 管理 API・セキュリティヘッダー付与）
- */
+/** Cloudflare Worker API エントリポイント（私書箱配信・Fail-Closed 管理 API・セキュリティヘッダー付与） */
 
 import {
   MAX_VAULT_PBKDF2_ITERATIONS,
@@ -129,9 +127,7 @@ function apiJsonResponse(
 type BodyReadResult =
   { ok: true; text: string } | { ok: false; status: 400 | 413; error: string };
 
-/**
- * メモリ枯渇防止のため、ストリーム単位で上限バイト数を検査しながらリクエスト本文を読み取る。
- */
+/** メモリ枯渇防止のため、ストリーム単位で上限バイト数を検査しながらリクエスト本文を読み取る。 */
 async function readRequestTextWithLimit(
   request: Request,
   maxBytes: number,
@@ -565,9 +561,7 @@ async function handleCurrentYearCardAsset(
   });
 }
 
-/**
- * ANKRED Nyl Cloudflare Worker のメインリクエストハンドラ。
- */
+/** ANKRED Nyl Cloudflare Worker のメインリクエストハンドラ。 */
 export async function handleWorkerRequest(
   request: Request,
   env: WorkerEnv,

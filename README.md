@@ -20,7 +20,7 @@
 
 ## 開発・セルフホストガイド
 
-ディレクトリ構成、Cloudflare Workers + KV のデプロイ手順、管理画面（`/admin`）および API 仕様は [`README/DEVELOPMENT.md`](./README/DEVELOPMENT.md) および [`README/CODING_STANDARDS.md`](./README/CODING_STANDARDS.md) を参照してください。
+開発規約・ディレクトリ構成・検証ゲートは [`AGENTS.md`](./AGENTS.md)、更新履歴は [`README/CHANGELOG.md`](./README/CHANGELOG.md) を参照してください。
 
 ## ライセンス
 

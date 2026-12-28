@@ -1,7 +1,5 @@
 <script lang="ts">
-  /**
-   * 管理画面の年賀状リアルタイムプレビューパネル（宛名面／管理者専用通信面）
-   */
+  /** 管理画面の年賀状リアルタイムプレビューパネル（宛名面／管理者専用通信面） */
 
   import { fetchAuthorizedCardBlob } from "../core/adminVaultClient.ts";
   import { getCardByYear } from "../core/cardArchive.ts";
@@ -283,8 +281,8 @@
   .preview-toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: space-between;
+    align-items: center;
     gap: 0.5rem;
   }
 
@@ -296,9 +294,9 @@
   }
 
   .preview-title {
+    margin: 0;
     font-size: 1rem;
     font-weight: 700;
-    margin: 0;
   }
 
   .preview-subtitle {
@@ -317,22 +315,18 @@
     justify-content: center;
     align-items: flex-start;
     padding: 0.75rem;
-    border-radius: 1rem;
     background: linear-gradient(145deg, #f3ece2 0%, #e7dfd2 100%);
     border: 1px solid rgba(120, 96, 74, 0.22);
+    border-radius: 1rem;
   }
 
   .postcard {
-    width: min(100%, 360px);
-    aspect-ratio: 100 / 148;
-    border-radius: 0.35rem;
-    box-shadow:
-      0 14px 32px rgba(42, 26, 16, 0.18),
-      0 2px 6px rgba(42, 26, 16, 0.1);
-    overflow: hidden;
     position: relative;
     display: flex;
     flex-direction: column;
+    aspect-ratio: 100 / 148;
+    width: min(100%, 360px);
+    overflow: hidden;
     color: #231c18;
     background-color: #fbf7ef;
     background-image: radial-gradient(
@@ -340,41 +334,45 @@
       transparent 0
     );
     background-size: 12px 12px;
+    border-radius: 0.35rem;
+    box-shadow:
+      0 14px 32px rgba(42, 26, 16, 0.18),
+      0 2px 6px rgba(42, 26, 16, 0.1);
   }
 
   .postcard-address {
-    padding: 1rem 0.9rem 0.75rem;
     justify-content: space-between;
+    padding: 1rem 0.9rem 0.75rem;
   }
 
   .address-top-bar {
     display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 0.5rem;
     flex: none;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
   }
 
   .stamp-box {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
     width: 3.1rem;
     height: 3.85rem;
-    border: 1.5px solid #b91c1c;
-    border-radius: 0.2rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
     padding: 0.25rem 0.2rem;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
     color: #b91c1c;
     background: rgba(185, 28, 28, 0.04);
-    font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-    flex: none;
+    border: 1.5px solid #b91c1c;
+    border-radius: 0.2rem;
   }
 
   .stamp-top {
     font-size: 0.65rem;
-    letter-spacing: 0.15em;
     font-weight: 700;
+    letter-spacing: 0.15em;
   }
 
   .stamp-year {
@@ -401,18 +399,18 @@
   }
 
   .postal-cell {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
     width: 1.3rem;
     height: 1.85rem;
-    border: 1.5px solid #c62828;
-    border-radius: 0.1rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
     font-size: 0.92rem;
     font-weight: 700;
     color: #231c18;
     background: rgba(255, 255, 255, 0.68);
+    border: 1.5px solid #c62828;
+    border-radius: 0.1rem;
   }
 
   .postal-minor .postal-cell {
@@ -420,62 +418,62 @@
   }
 
   .postal-dash {
-    color: #c62828;
-    font-weight: 700;
     font-size: 0.85rem;
+    font-weight: 700;
+    color: #c62828;
   }
 
   .postal-hidden-note {
+    margin-top: 0.25rem;
+    padding: 0.2rem 0.5rem;
     font-size: 0.7rem;
     color: #7c6f64;
     border: 1px dashed rgba(124, 111, 100, 0.45);
     border-radius: 0.25rem;
-    padding: 0.2rem 0.5rem;
-    margin-top: 0.25rem;
   }
 
   .address-body {
-    flex: 1;
-    min-height: 0;
     display: flex;
+    flex: 1;
     flex-direction: row;
     justify-content: space-between;
     align-items: stretch;
     gap: 0.45rem;
+    min-height: 0;
     padding: 0.9rem 0.35rem 0.65rem;
     font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
   }
 
   .vertical-message {
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
+    flex: 1;
+    min-width: 0;
+    padding-inline-start: 0.4rem;
+    padding-top: 1.4rem;
+    overflow: hidden;
     font-size: 0.72rem;
     line-height: 1.65;
     letter-spacing: 0.04em;
-    color: #3a3029;
+    writing-mode: vertical-rl;
     white-space: pre-wrap;
-    overflow: hidden;
-    flex: 1;
-    min-width: 0;
-    padding-top: 1.4rem;
+    color: #3a3029;
     border-inline-start: 1px dashed rgba(140, 118, 96, 0.24);
-    padding-inline-start: 0.4rem;
+    text-orientation: mixed;
   }
 
   .vertical-recipient {
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
     display: flex;
-    align-items: center;
+    flex: none;
     justify-content: center;
+    align-items: center;
     gap: 0.45rem;
+    padding-inline: 0.3rem;
+    overflow: hidden;
     font-size: 1.5rem;
     font-weight: 600;
     letter-spacing: 0.14em;
+    writing-mode: vertical-rl;
     color: #1a1411;
-    padding-inline: 0.3rem;
-    flex: none;
-    overflow: hidden;
+    text-orientation: mixed;
   }
 
   .recipient-honorific {
@@ -484,43 +482,43 @@
   }
 
   .vertical-address {
-    writing-mode: vertical-rl;
-    text-orientation: mixed;
-    font-size: 0.85rem;
-    line-height: 1.55;
-    letter-spacing: 0.08em;
-    color: #2c241e;
     flex: none;
     max-width: 3.8rem;
     overflow: hidden;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    letter-spacing: 0.08em;
+    writing-mode: vertical-rl;
+    color: #2c241e;
+    text-orientation: mixed;
   }
 
   .empty-preview-guide {
     margin: auto;
-    text-align: center;
-    font-size: 0.85rem;
-    color: #6b5f55;
     padding: 1rem;
     font-family: var(--font);
+    font-size: 0.85rem;
+    text-align: center;
+    color: #6b5f55;
   }
 
   .address-footer {
-    flex: none;
     display: flex;
-    align-items: center;
+    flex: none;
     justify-content: center;
+    align-items: center;
     gap: 0.5rem;
     padding-top: 0.45rem;
     border-top: 1px solid rgba(185, 28, 28, 0.25);
   }
 
   .lottery-badge {
+    padding: 0.05rem 0.35rem;
     font-size: 0.65rem;
     font-weight: 700;
     color: #b91c1c;
     border: 1px solid #b91c1c;
     border-radius: 0.2rem;
-    padding: 0.05rem 0.35rem;
   }
 
   .lottery-code {
@@ -532,26 +530,26 @@
   }
 
   .postcard-artwork {
-    padding: 0.65rem;
     gap: 0.5rem;
-    background: #1a1715;
+    padding: 0.65rem;
     color: #faf5ef;
+    background: #1a1715;
   }
 
   .artwork-badge-row {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.35rem;
     flex: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.35rem;
   }
 
   .artwork-admin-badge {
+    padding: 0.15rem 0.5rem;
     font-size: 0.68rem;
     font-weight: 700;
-    background: #b91c1c;
     color: #fff;
-    padding: 0.15rem 0.5rem;
+    background: #b91c1c;
     border-radius: 999px;
   }
 
@@ -561,37 +559,37 @@
   }
 
   .artwork-frame {
-    flex: 1;
-    min-height: 0;
     display: flex;
-    align-items: center;
+    flex: 1;
     justify-content: center;
-    border-radius: 0.25rem;
+    align-items: center;
+    min-height: 0;
     overflow: hidden;
     background: #26211e;
+    border-radius: 0.25rem;
   }
 
   .artwork-frame picture {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     width: 100%;
     height: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
   }
 
   .artwork-image {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
-    display: block;
   }
 
   .artwork-status-note {
     margin: 0;
     padding: 1rem;
-    text-align: center;
     font-size: 0.78rem;
     line-height: 1.6;
+    text-align: center;
     color: rgba(250, 245, 239, 0.86);
   }
 
@@ -600,8 +598,8 @@
   }
 
   .artwork-meta {
-    flex: none;
     display: flex;
+    flex: none;
     flex-direction: column;
     gap: 0.125rem;
   }

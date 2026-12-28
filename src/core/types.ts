@@ -1,6 +1,4 @@
-/**
- * ANKRED Nyl 共通型・暗号・API 境界契約（全小隊共通正本）
- */
+/** ANKRED Nyl 共通型・暗号・API 境界契約（全小隊共通正本） */
 
 /** 私書箱 AES-256-GCM 暗号化の AAD プレフィックス（UTF-8 `nyl-box:v1:${boxId}`） */
 export const BOX_AAD_PREFIX = "nyl-box:v1:";
@@ -23,7 +21,10 @@ export interface EncryptedBoxEnvelope {
   alg: "AES-256-GCM";
   /** 12 バイト CSPRNG IV（パディング無し base64url、暗号化ごとに毎回新規生成必須） */
   iv: string;
-  /** UTF-8 JSON(DecryptedBoxPayload) の Web Crypto AES-GCM 出力（暗号文+16B認証タグ、base64url） */
+  /**
+   * UTF-8 JSON(DecryptedBoxPayload) の Web Crypto AES-GCM
+   * 出力（暗号文+16B認証タグ、base64url）
+   */
   ct: string;
   /** 最終更新日時（ISO-8601） */
   updatedAt: string;

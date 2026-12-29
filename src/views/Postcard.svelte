@@ -73,15 +73,6 @@
 
       <button
         type="button"
-        class="nyl-nav-btn nyl-nav-btn-accent"
-        aria-pressed={cardState.isFlipped}
-        onclick={() => cardState.toggleFlip()}
-      >
-        {cardState.isFlipped ? "宛名面へ" : "通信面へ裏返す"}
-      </button>
-
-      <button
-        type="button"
         class="nyl-nav-btn"
         aria-expanded={cardState.isGuideOpen}
         onclick={() => cardState.toggleGuide()}
@@ -309,16 +300,6 @@
 
   .nyl-nav-btn:hover {
     background: rgba(255, 255, 255, 0.15);
-  }
-
-  .nyl-nav-btn-accent {
-    color: #fef3c7;
-    background: rgba(185, 28, 28, 0.45);
-    border-color: rgba(252, 211, 77, 0.45);
-  }
-
-  .nyl-nav-btn-accent:hover {
-    background: rgba(185, 28, 28, 0.68);
   }
 
   .nyl-year-select:focus-visible,

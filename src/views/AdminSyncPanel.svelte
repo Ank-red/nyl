@@ -122,7 +122,7 @@
       disabled={adminState.isBusy}
       onclick={() => adminState.pullFromRemote()}
     >
-      <i>cloud_download</i>
+      <i aria-hidden="true">cloud_download</i>
       <span>リモート台帳を取得</span>
     </button>
 
@@ -132,7 +132,7 @@
       disabled={adminState.isBusy}
       onclick={() => adminState.pushToRemote()}
     >
-      <i>cloud_upload</i>
+      <i aria-hidden="true">cloud_upload</i>
       <span>E2EE 台帳を保存</span>
     </button>
 
@@ -142,7 +142,7 @@
       disabled={adminState.isBusy}
       onclick={() => adminState.publishBoxes()}
     >
-      <i>publish</i>
+      <i aria-hidden="true">publish</i>
       <span>全私書箱を一括公開</span>
     </button>
   </div>
@@ -153,11 +153,11 @@
     <span class="section-label">ローカル JSON バックアップ（最大 5MB）</span>
     <div class="backup-buttons">
       <button type="button" class="small border" onclick={handleDownloadBackup}>
-        <i>download</i>
+        <i aria-hidden="true">download</i>
         <span>JSON 書出</span>
       </button>
       <button type="button" class="small border" onclick={triggerImportBackup}>
-        <i>upload_file</i>
+        <i aria-hidden="true">upload_file</i>
         <span>JSON 読込</span>
       </button>
       <input

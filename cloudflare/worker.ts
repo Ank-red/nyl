@@ -14,7 +14,6 @@ import type {
   EncryptedBoxEnvelope,
   EncryptedVaultEnvelope,
   GetVaultResponse,
-  PublishBoxesRequest,
   PutVaultRequest,
   WorkerEnv,
 } from "../src/core/types.ts";
@@ -188,21 +187,24 @@ function parseEncryptedBoxEnvelope(
   if (!isPlainRecord(value)) {
     return null;
   }
+  const iv = value["iv"];
+  const ct = value["ct"];
+  const updatedAt = value["updatedAt"];
   if (
-    value.v !== 1 ||
-    value.alg !== "AES-256-GCM" ||
-    !isNonEmptyString(value.iv) ||
-    !isNonEmptyString(value.ct) ||
-    !isNonEmptyString(value.updatedAt)
+    value["v"] !== 1 ||
+    value["alg"] !== "AES-256-GCM" ||
+    !isNonEmptyString(iv) ||
+    !isNonEmptyString(ct) ||
+    !isNonEmptyString(updatedAt)
   ) {
     return null;
   }
   return {
     v: 1,
     alg: "AES-256-GCM",
-    iv: value.iv,
-    ct: value.ct,
-    updatedAt: value.updatedAt,
+    iv,
+    ct,
+    updatedAt,
   };
 }
 
@@ -212,28 +214,33 @@ function parseVaultBody(
   if (!isPlainRecord(value)) {
     return null;
   }
+  const iter = value["iter"];
+  const salt = value["salt"];
+  const iv = value["iv"];
+  const ct = value["ct"];
+  const updatedAt = value["updatedAt"];
   if (
-    value.v !== 1 ||
-    value.kdf !== "PBKDF2-SHA256" ||
-    typeof value.iter !== "number" ||
-    !Number.isSafeInteger(value.iter) ||
-    value.iter < VAULT_PBKDF2_ITERATIONS ||
-    value.iter > MAX_VAULT_PBKDF2_ITERATIONS ||
-    !isNonEmptyString(value.salt) ||
-    !isNonEmptyString(value.iv) ||
-    !isNonEmptyString(value.ct) ||
-    !isNonEmptyString(value.updatedAt)
+    value["v"] !== 1 ||
+    value["kdf"] !== "PBKDF2-SHA256" ||
+    typeof iter !== "number" ||
+    !Number.isSafeInteger(iter) ||
+    iter < VAULT_PBKDF2_ITERATIONS ||
+    iter > MAX_VAULT_PBKDF2_ITERATIONS ||
+    !isNonEmptyString(salt) ||
+    !isNonEmptyString(iv) ||
+    !isNonEmptyString(ct) ||
+    !isNonEmptyString(updatedAt)
   ) {
     return null;
   }
   return {
     v: 1,
     kdf: "PBKDF2-SHA256",
-    iter: value.iter,
-    salt: value.salt,
-    iv: value.iv,
-    ct: value.ct,
-    updatedAt: value.updatedAt,
+    iter,
+    salt,
+    iv,
+    ct,
+    updatedAt,
   };
 }
 
@@ -247,10 +254,11 @@ function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
   if (!isPlainRecord(parsed)) {
     return null;
   }
+  const revision = parsed["revision"];
   if (
-    typeof parsed.revision !== "number" ||
-    !Number.isSafeInteger(parsed.revision) ||
-    parsed.revision < 1
+    typeof revision !== "number" ||
+    !Number.isSafeInteger(revision) ||
+    revision < 1
   ) {
     return null;
   }
@@ -260,7 +268,7 @@ function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
   }
   return {
     ...base,
-    revision: parsed.revision,
+    revision,
   };
 }
 
@@ -268,19 +276,20 @@ function parsePutVaultRequest(value: unknown): PutVaultRequest | null {
   if (!isPlainRecord(value)) {
     return null;
   }
+  const expectedRevision = value["expectedRevision"];
   if (
-    typeof value.expectedRevision !== "number" ||
-    !Number.isSafeInteger(value.expectedRevision) ||
-    value.expectedRevision < 0
+    typeof expectedRevision !== "number" ||
+    !Number.isSafeInteger(expectedRevision) ||
+    expectedRevision < 0
   ) {
     return null;
   }
-  const vault = parseVaultBody(value.vault);
+  const vault = parseVaultBody(value["vault"]);
   if (!vault) {
     return null;
   }
   return {
-    expectedRevision: value.expectedRevision,
+    expectedRevision,
     vault,
   };
 }
@@ -293,22 +302,24 @@ interface ValidatedPublishEntry {
 function parsePublishBoxesRequest(
   value: unknown,
 ): ValidatedPublishEntry[] | null {
-  if (!isPlainRecord(value) || !Array.isArray(value.boxes)) {
+  if (!isPlainRecord(value) || !Array.isArray(value["boxes"])) {
     return null;
   }
-  if (value.boxes.length > MAX_PUBLISH_BOXES) {
+  const rawBoxes = value["boxes"] as unknown[];
+  if (rawBoxes.length > MAX_PUBLISH_BOXES) {
     return null;
   }
 
   const entries: ValidatedPublishEntry[] = [];
-  for (const item of value.boxes as PublishBoxesRequest["boxes"]) {
-    if (!isPlainRecord(item) || typeof item.id !== "string") {
+  for (const item of rawBoxes) {
+    if (!isPlainRecord(item) || typeof item["id"] !== "string") {
       return null;
     }
-    if (!BOX_ID_PATTERN.test(item.id)) {
+    const itemId = item["id"];
+    if (!BOX_ID_PATTERN.test(itemId)) {
       return null;
     }
-    const envelope = parseEncryptedBoxEnvelope(item.envelope);
+    const envelope = parseEncryptedBoxEnvelope(item["envelope"]);
     if (!envelope) {
       return null;
     }
@@ -316,7 +327,7 @@ function parsePublishBoxesRequest(
     if (textEncoder.encode(serialized).byteLength > MAX_BOX_ENVELOPE_BYTES) {
       return null;
     }
-    entries.push({ id: item.id, serialized });
+    entries.push({ id: itemId, serialized });
   }
   return entries;
 }

@@ -148,7 +148,7 @@ describe("prototype pollution defenses", () => {
     await expect(
       encryptBoxPayload(boxId, key, pollutedYears),
     ).rejects.toThrow();
-    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
   });
 
   test("boxCrypto はプロトタイプ汚染キーを含むエンベロープおよび復号結果を拒否する", async () => {
@@ -203,7 +203,7 @@ describe("prototype pollution defenses", () => {
     await expect(
       decryptAdminVault("test-passphrase-1234", pollutedVaultEnvelope),
     ).rejects.toThrow();
-    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
   });
 });
 

@@ -158,11 +158,13 @@ function assertAdminToken(adminToken: string): string {
 async function readErrorMessage(response: Response): Promise<string> {
   try {
     const data = (await response.json()) as Record<string, unknown>;
-    if (typeof data.error === "string" && data.error.length > 0) {
-      return data.error;
+    const rawError = data["error"];
+    if (typeof rawError === "string" && rawError.length > 0) {
+      return rawError;
     }
-    if (typeof data.message === "string" && data.message.length > 0) {
-      return data.message;
+    const rawMsg = data["message"];
+    if (typeof rawMsg === "string" && rawMsg.length > 0) {
+      return rawMsg;
     }
   } catch {
     // 非 JSON エラー応答はステータス表示へフォールバック
@@ -329,11 +331,13 @@ export async function pushRemoteVault(
   let updatedAt = encryptedVault.updatedAt;
   try {
     const data = (await response.json()) as Record<string, unknown>;
-    if (typeof data.revision === "number" && Number.isInteger(data.revision)) {
-      revision = data.revision;
+    const rawRev = data["revision"];
+    if (typeof rawRev === "number" && Number.isInteger(rawRev)) {
+      revision = rawRev;
     }
-    if (typeof data.updatedAt === "string" && data.updatedAt.length > 0) {
-      updatedAt = data.updatedAt;
+    const rawUpdated = data["updatedAt"];
+    if (typeof rawUpdated === "string" && rawUpdated.length > 0) {
+      updatedAt = rawUpdated;
     }
   } catch {
     // 204 等で空ボディの場合も期待リビジョンで補完
@@ -398,16 +402,19 @@ export async function publishAllBoxes(
   let updatedAt = new Date().toISOString();
   try {
     const data = (await response.json()) as Record<string, unknown>;
+    const rawPublishedCount = data["publishedCount"];
+    const rawCount = data["count"];
+    const rawUpdated = data["updatedAt"];
     if (
-      typeof data.publishedCount === "number" &&
-      Number.isInteger(data.publishedCount)
+      typeof rawPublishedCount === "number" &&
+      Number.isInteger(rawPublishedCount)
     ) {
-      publishedCount = data.publishedCount;
-    } else if (typeof data.count === "number" && Number.isInteger(data.count)) {
-      publishedCount = data.count;
+      publishedCount = rawPublishedCount;
+    } else if (typeof rawCount === "number" && Number.isInteger(rawCount)) {
+      publishedCount = rawCount;
     }
-    if (typeof data.updatedAt === "string" && data.updatedAt.length > 0) {
-      updatedAt = data.updatedAt;
+    if (typeof rawUpdated === "string" && rawUpdated.length > 0) {
+      updatedAt = rawUpdated;
     }
   } catch {
     // JSON ボディが無い場合は送信件数を使用

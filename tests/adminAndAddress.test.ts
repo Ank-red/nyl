@@ -186,17 +186,17 @@ describe("adminDb", () => {
 
     // 不正な私書箱 ID
     const badIdVault = structuredClone(vault);
-    badIdVault.recipients[0].id = "bad/id!";
+    badIdVault.recipients[0]!.id = "bad/id!";
     expect(() => parseAdminBackupJson(JSON.stringify(badIdVault))).toThrow();
 
     // 重複 ID
     const dupIdVault = structuredClone(vault);
-    dupIdVault.recipients[1].id = dupIdVault.recipients[0].id;
+    dupIdVault.recipients[1]!.id = dupIdVault.recipients[0]!.id;
     expect(() => parseAdminBackupJson(JSON.stringify(dupIdVault))).toThrow();
 
     // 不正な鍵長
     const badKeyVault = structuredClone(vault);
-    badKeyVault.recipients[0].keyBase64Url = "short-key";
+    badKeyVault.recipients[0]!.keyBase64Url = "short-key";
     expect(() => parseAdminBackupJson(JSON.stringify(badKeyVault))).toThrow();
 
     // 5MB 超過
@@ -262,8 +262,8 @@ describe("adminVaultClient", () => {
     expect(allIvs.size).toBe(8);
 
     // 先頭ボックスを復号し、公開スキーマのみ・管理者メモや鍵が除外されていることを検証
-    const firstRecipient = vault.recipients[0];
-    const firstBox = req1.boxes[0];
+    const firstRecipient = vault.recipients[0]!;
+    const firstBox = req1.boxes[0]!;
     const decryptedRaw = await decryptBoxWithKey(
       firstRecipient.id,
       firstRecipient.keyBase64Url,
@@ -433,7 +433,7 @@ describe("adminVaultClient", () => {
 
   test("buildRecipientShareUrl と buildShareGreetingText が /u/<ID>#<KEY> 形式を生成する", () => {
     const vault = createTestVault(1);
-    const entry = vault.recipients[0];
+    const entry = vault.recipients[0]!;
 
     const url = buildRecipientShareUrl("https://nyl.ank.red/", entry);
     expect(url).toBe(`https://nyl.ank.red/u/${entry.id}#${entry.keyBase64Url}`);

@@ -234,11 +234,11 @@ export function isEncryptedBoxEnvelope(
     return false;
   }
   return (
-    value.v === 1 &&
-    value.alg === "AES-256-GCM" &&
-    typeof value.iv === "string" &&
-    typeof value.ct === "string" &&
-    typeof value.updatedAt === "string"
+    value["v"] === 1 &&
+    value["alg"] === "AES-256-GCM" &&
+    typeof value["iv"] === "string" &&
+    typeof value["ct"] === "string" &&
+    typeof value["updatedAt"] === "string"
   );
 }
 
@@ -246,47 +246,57 @@ function parseDecryptedBoxPayload(value: unknown): DecryptedBoxPayload | null {
   if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return null;
   }
+  const recipientName = value["recipientName"];
+  const honorific = value["honorific"];
+  const postalCode = value["postalCode"];
+  const addressVertical = value["addressVertical"];
+  const showAddress = value["showAddress"];
+  const years = value["years"];
   if (
-    typeof value.recipientName !== "string" ||
-    typeof value.honorific !== "string" ||
-    typeof value.postalCode !== "string" ||
-    typeof value.addressVertical !== "string" ||
-    typeof value.showAddress !== "boolean" ||
-    !isPlainRecord(value.years) ||
-    hasForbiddenObjectKey(value.years)
+    typeof recipientName !== "string" ||
+    typeof honorific !== "string" ||
+    typeof postalCode !== "string" ||
+    typeof addressVertical !== "string" ||
+    typeof showAddress !== "boolean" ||
+    !isPlainRecord(years) ||
+    hasForbiddenObjectKey(years)
   ) {
     return null;
   }
 
   const normalizedYears: Record<string, YearGreetingPayload> = {};
-  for (const [key, entry] of Object.entries(value.years)) {
+  for (const [key, entry] of Object.entries(years)) {
     if (!isPlainRecord(entry) || hasForbiddenObjectKey(entry)) {
       return null;
     }
+    const year = entry["year"];
+    const cardYear = entry["cardYear"];
+    const message = entry["message"];
+    const lotteryNumber = entry["lotteryNumber"];
     if (
-      typeof entry.year !== "number" ||
-      !Number.isFinite(entry.year) ||
-      typeof entry.cardYear !== "number" ||
-      !Number.isFinite(entry.cardYear) ||
-      typeof entry.message !== "string" ||
-      typeof entry.lotteryNumber !== "string"
+      typeof year !== "number" ||
+      !Number.isFinite(year) ||
+      typeof cardYear !== "number" ||
+      !Number.isFinite(cardYear) ||
+      typeof message !== "string" ||
+      typeof lotteryNumber !== "string"
     ) {
       return null;
     }
     normalizedYears[key] = {
-      year: entry.year,
-      cardYear: entry.cardYear,
-      message: entry.message,
-      lotteryNumber: entry.lotteryNumber,
+      year,
+      cardYear,
+      message,
+      lotteryNumber,
     };
   }
 
   return {
-    recipientName: value.recipientName,
-    honorific: value.honorific,
-    postalCode: value.postalCode,
-    addressVertical: value.addressVertical,
-    showAddress: value.showAddress,
+    recipientName,
+    honorific,
+    postalCode,
+    addressVertical,
+    showAddress,
     years: normalizedYears,
   };
 }

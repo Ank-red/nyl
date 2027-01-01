@@ -80,12 +80,16 @@ export async function decryptVaultFromRemote(
 }
 
 /**
- * 管理者レコードから公開私書箱用の最小ペイロードのみを抽出する。 `note`・`sentYears`・`keyBase64Url`
- * 等の管理情報は絶対に含めない。
+ * 管理者レコードから公開私書箱用の最小ペイロードのみを抽出する。
+ * `note`・`sentYears`・`keyBase64Url`・`publishedDigest` 等の管理情報は絶対に含めない。
  */
 function toPublicBoxPayload(entry: AdminRecipientEntry): DecryptedBoxPayload {
   const years: Record<string, YearGreetingPayload> = {};
-  for (const [yearKey, item] of Object.entries(entry.years)) {
+  for (const yearKey of Object.keys(entry.years).sort((a, b) =>
+    a.localeCompare(b),
+  )) {
+    const item = entry.years[yearKey];
+    if (!item) continue;
     years[yearKey] = {
       year: item.year,
       cardYear: item.cardYear,
@@ -102,6 +106,55 @@ function toPublicBoxPayload(entry: AdminRecipientEntry): DecryptedBoxPayload {
     showAddress: entry.showAddress,
     years,
   };
+}
+
+/** 宛先の公開対象コンテンツと共有鍵から、差分公開判定用の決定論的 SHA-256 ダイジェスト（64 桁 hex）を算出する。 */
+export async function computeRecipientPublishDigest(
+  entry: AdminRecipientEntry,
+): Promise<string> {
+  const canonical = JSON.stringify({
+    id: entry.id,
+    keyBase64Url: entry.keyBase64Url,
+    payload: toPublicBoxPayload(entry),
+  });
+  const digestBuffer = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(canonical),
+  );
+  return Array.from(new Uint8Array(digestBuffer), (b) =>
+    b.toString(16).padStart(2, "0"),
+  ).join("");
+}
+
+/** 差分公開用の抽出結果 */
+export interface DiffPublishPlan {
+  /** 未公開または前回公開時から公開内容が変化した宛先一覧 */
+  changedRecipients: AdminRecipientEntry[];
+  /** `changedRecipients` の宛先 ID → 最新 SHA-256 ダイジェスト */
+  digestsById: Record<string, string>;
+  /** 未変更のため KV 書込をスキップした件数 */
+  skippedCount: number;
+}
+
+/** 全宛先から未公開または公開対象フィールドが変化した宛先のみを抽出する（KV Write 枠保護）。 */
+export async function planChangedRecipientsForPublish(
+  recipients: readonly AdminRecipientEntry[],
+): Promise<DiffPublishPlan> {
+  const changedRecipients: AdminRecipientEntry[] = [];
+  const digestsById: Record<string, string> = {};
+  let skippedCount = 0;
+
+  for (const entry of recipients) {
+    const digest = await computeRecipientPublishDigest(entry);
+    if (entry.publishedDigest === digest) {
+      skippedCount += 1;
+      continue;
+    }
+    changedRecipients.push(entry);
+    digestsById[entry.id] = digest;
+  }
+
+  return { changedRecipients, digestsById, skippedCount };
 }
 
 /** 1 宛先分の公開私書箱ペイロードを AES-256-GCM で暗号化する。 暗号処理本体は `boxCrypto.ts` へ一本化している。 */

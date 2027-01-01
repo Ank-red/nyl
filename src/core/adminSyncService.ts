@@ -2,6 +2,7 @@
 
 import {
   AdminApiError,
+  planChangedRecipientsForPublish,
   publishAllBoxes,
   pullRemoteVault,
   pushRemoteVault,
@@ -76,14 +77,20 @@ export type PushSyncOutcome =
 /** 個別私書箱一括公開（Publish）の結果 */
 export type PublishSyncOutcome =
   | (AdminSyncOutcomeBase & {
-      /** 公開対象が 0 件のため処理を見送り */
+      /** 公開対象が 0 件または全件未変更のため KV 書込を見送り */
       kind: "skipped";
+      /** 未変更のためスキップされた件数 */
+      skippedCount: number;
     })
   | (AdminSyncOutcomeBase & {
       /** 一括公開に成功 */
       kind: "published";
       /** 公開完了件数 */
       publishedCount: number;
+      /** 未変更のためスキップした件数 */
+      skippedCount: number;
+      /** 今回公開した宛先 ID → 最新 SHA-256 ダイジェスト */
+      publishedDigests: Record<string, string>;
       /** 公開日時（ISO-8601） */
       updatedAt: string;
     })
@@ -169,7 +176,7 @@ export async function executePushRemoteVault(
   }
 }
 
-/** 全宛先の公開用私書箱を毎回新規 IV で暗号化して一括公開し、結果モデルを返す。 */
+/** 未公開・変更分の宛先のみを毎回新規 IV で暗号化して差分公開し、KV 書込枠を保護した結果モデルを返す。 */
 export async function executePublishAllBoxes(
   connection: Pick<AdminSyncConnection, "baseUrl" | "adminToken" | "fetchFn">,
   recipients: readonly AdminRecipientEntry[],
@@ -177,6 +184,7 @@ export async function executePublishAllBoxes(
   if (recipients.length === 0) {
     return {
       kind: "skipped",
+      skippedCount: 0,
       syncStatus: "idle",
       toastTone: "info",
       message: "公開対象の宛先が 0 件です。",
@@ -184,20 +192,35 @@ export async function executePublishAllBoxes(
   }
 
   try {
+    const plan = await planChangedRecipientsForPublish(recipients);
+    if (plan.changedRecipients.length === 0) {
+      return {
+        kind: "skipped",
+        skippedCount: plan.skippedCount,
+        syncStatus: "success",
+        toastTone: "info",
+        message: `全 ${plan.skippedCount} 件の私書箱は最新状態で公開済みのため、KV 書込をスキップしました。`,
+      };
+    }
+
     const result = await publishAllBoxes({
       baseUrl: connection.baseUrl,
       adminToken: connection.adminToken,
-      recipients,
+      recipients: plan.changedRecipients,
       fetchFn: connection.fetchFn,
     });
+    const skipNote =
+      plan.skippedCount > 0 ? `（未変更 ${plan.skippedCount} 件スキップ）` : "";
 
     return {
       kind: "published",
       publishedCount: result.publishedCount,
+      skippedCount: plan.skippedCount,
+      publishedDigests: plan.digestsById,
       updatedAt: result.updatedAt,
       syncStatus: "success",
       toastTone: "success",
-      message: `個別私書箱 ${result.publishedCount} 件を公開 KV へ一括公開しました。`,
+      message: `個別私書箱 ${result.publishedCount} 件を公開 KV へ反映しました${skipNote}。`,
     };
   } catch (error) {
     return {

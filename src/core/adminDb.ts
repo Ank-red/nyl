@@ -27,6 +27,7 @@ export const MAX_ADMIN_BACKUP_BYTES = 5 * 1024 * 1024;
 const ADMIN_DB_VERSION = 1;
 const FALLBACK_STORAGE_KEY = "ankred-nyl-admin:local_vault";
 const KEY_BASE64URL_PATTERN = /^[A-Za-z0-9_-]{43}$/;
+const PUBLISHED_DIGEST_PATTERN = /^[0-9a-f]{64}$/;
 const YEAR_KEY_PATTERN = /^\d{4}$/;
 
 let memoryFallbackVault: AdminVaultPayload | null = null;
@@ -124,6 +125,31 @@ function validateYearsGreetingMap(
   return cleanYears;
 }
 
+const REQUIRED_RECIPIENT_STRING_FIELDS = [
+  "recipientName",
+  "honorific",
+  "postalCode",
+  "addressVertical",
+] as const;
+
+function readRecipientStrings(
+  record: Record<string, unknown>,
+  id: string,
+): Record<(typeof REQUIRED_RECIPIENT_STRING_FIELDS)[number], string> {
+  const out = {} as Record<
+    (typeof REQUIRED_RECIPIENT_STRING_FIELDS)[number],
+    string
+  >;
+  for (const field of REQUIRED_RECIPIENT_STRING_FIELDS) {
+    const val = record[field];
+    if (typeof val !== "string") {
+      throw new Error(`宛先 "${id}" の ${field} が文字列ではありません。`);
+    }
+    out[field] = val;
+  }
+  return out;
+}
+
 function validateRecipientEntry(
   value: unknown,
   index: number,
@@ -138,14 +164,11 @@ function validateRecipientEntry(
   const {
     id,
     keyBase64Url,
-    recipientName,
-    honorific,
-    postalCode,
-    addressVertical,
     showAddress,
     sentYears,
     years,
     note,
+    publishedDigest,
     updatedAt,
   } = value;
 
@@ -165,47 +188,37 @@ function validateRecipientEntry(
       `宛先 "${id}" の共有鍵 keyBase64Url（256-bit base64url 43 文字）が不正です。`,
     );
   }
-  if (typeof recipientName !== "string") {
-    throw new Error(`宛先 "${id}" の recipientName が文字列ではありません。`);
-  }
-  if (typeof honorific !== "string") {
-    throw new Error(`宛先 "${id}" の honorific が文字列ではありません。`);
-  }
-  if (typeof postalCode !== "string") {
-    throw new Error(`宛先 "${id}" の postalCode が文字列ではありません。`);
-  }
-  if (typeof addressVertical !== "string") {
-    throw new Error(`宛先 "${id}" の addressVertical が文字列ではありません。`);
-  }
+  const strings = readRecipientStrings(value, id);
   if (typeof showAddress !== "boolean") {
     throw new Error(`宛先 "${id}" の showAddress が真偽値ではありません。`);
   }
   if (note !== undefined && typeof note !== "string") {
     throw new Error(`宛先 "${id}" の note が文字列ではありません。`);
   }
+  if (
+    publishedDigest !== undefined &&
+    (typeof publishedDigest !== "string" ||
+      !PUBLISHED_DIGEST_PATTERN.test(publishedDigest))
+  ) {
+    throw new Error(
+      `宛先 "${id}" の publishedDigest が 64 桁 16 進 SHA-256 ではありません。`,
+    );
+  }
   if (typeof updatedAt !== "string" || updatedAt.length === 0) {
     throw new Error(`宛先 "${id}" の updatedAt が不正です。`);
   }
 
-  const cleanSentYears = validateSentYearsMap(sentYears, id);
-  const cleanYears = validateYearsGreetingMap(years, id);
-
-  const entry: AdminRecipientEntry = {
+  return {
     id,
     keyBase64Url,
-    recipientName,
-    honorific,
-    postalCode,
-    addressVertical,
+    ...strings,
     showAddress,
-    sentYears: cleanSentYears,
-    years: cleanYears,
+    sentYears: validateSentYearsMap(sentYears, id),
+    years: validateYearsGreetingMap(years, id),
+    ...(note !== undefined ? { note } : {}),
+    ...(publishedDigest !== undefined ? { publishedDigest } : {}),
     updatedAt,
   };
-  if (note !== undefined) {
-    entry.note = note;
-  }
-  return entry;
 }
 
 /** 空の初期管理台帳ペイロードを生成する。 */

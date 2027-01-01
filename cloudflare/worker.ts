@@ -36,6 +36,9 @@ const MAX_BOX_ENVELOPE_BYTES = 64 * 1024;
 /** `POST /api/admin/publish` の最大リクエストボディサイズ（16 MiB） */
 const MAX_PUBLISH_BODY_BYTES = 16 * 1024 * 1024;
 
+/** 公開私書箱 KV 読み取り時のエッジキャッシュ有効期間（秒、未存在 ID 連打を含む KV Read 枠保護用） */
+export const PUBLIC_BOX_KV_CACHE_TTL_SECONDS = 300;
+
 /** 当年カードの元旦解禁時刻（JST 00:00:00） */
 const CURRENT_CARD_UNLOCK_TIMESTAMP_MS = Date.parse(
   `${CURRENT_NEW_YEAR}-01-01T00:00:00+09:00`,
@@ -348,7 +351,9 @@ async function handlePublicBoxGet(
     return apiJsonResponse({ error: "invalid_box_id" }, 400);
   }
 
-  const stored = await env.NYL_KV.get(`box:${boxId}`);
+  const stored = await env.NYL_KV.get(`box:${boxId}`, {
+    cacheTtl: PUBLIC_BOX_KV_CACHE_TTL_SECONDS,
+  });
   if (stored === null) {
     return apiJsonResponse({ error: "not_found" }, 404);
   }

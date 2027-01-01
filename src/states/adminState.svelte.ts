@@ -498,7 +498,7 @@ class AdminDashboardState {
     );
   }
 
-  /** 全宛先の公開用私書箱を毎回新規 IV で暗号化し、一括公開する (`POST /api/admin/publish`)。 */
+  /** 未公開・変更分の公開用私書箱を毎回新規 IV で暗号化し、差分公開する (`POST /api/admin/publish`)。 */
   async publishBoxes(): Promise<void> {
     const recipients = this.getCleanVaultSnapshot().recipients;
     if (recipients.length === 0) {
@@ -506,13 +506,23 @@ class AdminDashboardState {
       return;
     }
     await this.runSyncTask(
-      `${recipients.length} 件の私書箱を新規 IV で暗号化・一括公開しています…`,
+      `変更分の私書箱を新規 IV で暗号化・公開しています…`,
       async () => {
         const outcome = await executePublishAllBoxes(
           this.getSyncConnection(),
           recipients,
         );
-        if (outcome.kind === "published") this.lastSyncedAt = outcome.updatedAt;
+        if (outcome.kind === "published") {
+          this.lastSyncedAt = outcome.updatedAt;
+          for (const entry of this.vault.recipients) {
+            const nextDigest = outcome.publishedDigests[entry.id];
+            if (nextDigest !== undefined) {
+              entry.publishedDigest = nextDigest;
+            }
+          }
+          this.touchVaultAndPersist();
+          await this.persistChain;
+        }
         return outcome;
       },
     );

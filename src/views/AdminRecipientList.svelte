@@ -29,14 +29,14 @@
       class="small primary"
       onclick={() => adminState.addRecipient()}
     >
-      <i>person_add</i>
+      <i aria-hidden="true">person_add</i>
       <span>新規宛先を追加</span>
     </button>
   </div>
 
   <div class="filter-bar">
     <div class="field label border prefix small search-field">
-      <i>search</i>
+      <i aria-hidden="true">search</i>
       <input
         id="recipient-search"
         name="searchQuery"
@@ -59,7 +59,7 @@
         <option value="sent">送付済みのみ</option>
       </select>
       <label for="recipient-sent-filter">送付状態</label>
-      <i>arrow_drop_down</i>
+      <i aria-hidden="true">arrow_drop_down</i>
     </div>
   </div>
 
@@ -125,7 +125,7 @@
               aria-label={`${entry.recipientName || entry.id} の専用 URL をコピー`}
               onclick={() => adminState.copyShareUrl(originUrl, entry)}
             >
-              <i>content_copy</i>
+              <i aria-hidden="true">content_copy</i>
             </button>
             <button
               type="button"
@@ -133,7 +133,7 @@
               aria-label={`${entry.recipientName || entry.id} を削除`}
               onclick={() => adminState.deleteRecipient(entry.id)}
             >
-              <i>delete</i>
+              <i aria-hidden="true">delete</i>
             </button>
           </div>
         </li>

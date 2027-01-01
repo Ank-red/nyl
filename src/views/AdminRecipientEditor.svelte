@@ -79,7 +79,7 @@
             class="small tertiary"
             onclick={() => adminState.rerollFictionalAddress()}
           >
-            <i>casino</i>
+            <i aria-hidden="true">casino</i>
             <span>🎲 架空住所を再抽選</span>
           </button>
 
@@ -169,7 +169,7 @@
             {/each}
           </select>
           <label for="edit-card-year">通信面アートワーク</label>
-          <i>arrow_drop_down</i>
+          <i aria-hidden="true">arrow_drop_down</i>
         </div>
 
         <div class="lottery-row">
@@ -193,7 +193,7 @@
             aria-label="お年玉番号を再抽選"
             onclick={() => adminState.rerollLotteryNumber()}
           >
-            <i>autorenew</i>
+            <i aria-hidden="true">autorenew</i>
           </button>
         </div>
       </div>
@@ -251,7 +251,7 @@
           class="small primary"
           onclick={() => adminState.copyShareUrl(originUrl)}
         >
-          <i>link</i>
+          <i aria-hidden="true">link</i>
           <span>URL コピー</span>
         </button>
         <button
@@ -259,7 +259,7 @@
           class="small secondary"
           onclick={() => adminState.copyShareGreeting(originUrl)}
         >
-          <i>content_paste</i>
+          <i aria-hidden="true">content_paste</i>
           <span>挨拶文付きコピー</span>
         </button>
         <a
@@ -268,7 +268,7 @@
           rel="noopener noreferrer"
           class="button small border"
         >
-          <i>open_in_new</i>
+          <i aria-hidden="true">open_in_new</i>
           <span>受取リンクを開く</span>
         </a>
       </div>

@@ -143,7 +143,7 @@
         aria-pressed={side === "address"}
         onclick={() => onSideChange("address")}
       >
-        <i>mail</i>
+        <i aria-hidden="true">mail</i>
         <span>宛名面</span>
       </button>
       <button
@@ -152,7 +152,7 @@
         aria-pressed={side === "artwork"}
         onclick={() => onSideChange("artwork")}
       >
-        <i>image</i>
+        <i aria-hidden="true">image</i>
         <span>通信面確認（管理者プレビュー）</span>
       </button>
     </div>

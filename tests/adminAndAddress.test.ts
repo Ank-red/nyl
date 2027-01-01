@@ -7,14 +7,17 @@ import {
   saveLocalAdminVault,
   serializeAdminBackupJson,
 } from "../src/core/adminDb.ts";
+import { executePublishAllBoxes } from "../src/core/adminSyncService.ts";
 import {
   AdminApiError,
   base64UrlToBytes,
   buildPublishBoxesRequest,
   buildRecipientShareUrl,
   buildShareGreetingText,
+  computeRecipientPublishDigest,
   decryptVaultFromRemote,
   encryptVaultForRemote,
+  planChangedRecipientsForPublish,
   publishAllBoxes,
   pullRemoteVault,
   pushRemoteVault,
@@ -186,17 +189,17 @@ describe("adminDb", () => {
 
     // 不正な私書箱 ID
     const badIdVault = structuredClone(vault);
-    badIdVault.recipients[0].id = "bad/id!";
+    badIdVault.recipients[0]!.id = "bad/id!";
     expect(() => parseAdminBackupJson(JSON.stringify(badIdVault))).toThrow();
 
     // 重複 ID
     const dupIdVault = structuredClone(vault);
-    dupIdVault.recipients[1].id = dupIdVault.recipients[0].id;
+    dupIdVault.recipients[1]!.id = dupIdVault.recipients[0]!.id;
     expect(() => parseAdminBackupJson(JSON.stringify(dupIdVault))).toThrow();
 
     // 不正な鍵長
     const badKeyVault = structuredClone(vault);
-    badKeyVault.recipients[0].keyBase64Url = "short-key";
+    badKeyVault.recipients[0]!.keyBase64Url = "short-key";
     expect(() => parseAdminBackupJson(JSON.stringify(badKeyVault))).toThrow();
 
     // 5MB 超過
@@ -262,8 +265,8 @@ describe("adminVaultClient", () => {
     expect(allIvs.size).toBe(8);
 
     // 先頭ボックスを復号し、公開スキーマのみ・管理者メモや鍵が除外されていることを検証
-    const firstRecipient = vault.recipients[0];
-    const firstBox = req1.boxes[0];
+    const firstRecipient = vault.recipients[0]!;
+    const firstBox = req1.boxes[0]!;
     const decryptedRaw = await decryptBoxWithKey(
       firstRecipient.id,
       firstRecipient.keyBase64Url,
@@ -433,7 +436,7 @@ describe("adminVaultClient", () => {
 
   test("buildRecipientShareUrl と buildShareGreetingText が /u/<ID>#<KEY> 形式を生成する", () => {
     const vault = createTestVault(1);
-    const entry = vault.recipients[0];
+    const entry = vault.recipients[0]!;
 
     const url = buildRecipientShareUrl("https://nyl.ank.red/", entry);
     expect(url).toBe(`https://nyl.ank.red/u/${entry.id}#${entry.keyBase64Url}`);
@@ -447,5 +450,80 @@ describe("adminVaultClient", () => {
     expect(greetingText).toContain(`${CURRENT_NEW_YEAR} 年`);
     expect(greetingText).toContain(url);
     expect(greetingText).not.toContain(entry.note ?? "管理者限定メモ");
+  });
+
+  test("差分公開により未変更宛先の KV 書込をスキップし、公開内容変更分のみ送信する", async () => {
+    const vault = createTestVault(3);
+    const adminToken = "test-admin-token-0123456789abcdef";
+    const publishedBatches: string[][] = [];
+
+    const mockFetch: FetchLike = async (_input, init) => {
+      const body = JSON.parse(String(init?.body)) as {
+        boxes: Array<{ id: string }>;
+      };
+      publishedBatches.push(body.boxes.map((b) => b.id));
+      return new Response(
+        JSON.stringify({
+          publishedCount: body.boxes.length,
+          updatedAt: "2026-12-25T00:00:00.000Z",
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    };
+
+    // 1 回目: 全 3 件が未公開のため 3 件送信される
+    const first = await executePublishAllBoxes(
+      { baseUrl: "https://nyl.example.test", adminToken, fetchFn: mockFetch },
+      vault.recipients,
+    );
+    expect(first.kind).toBe("published");
+    if (first.kind === "published") {
+      expect(first.publishedCount).toBe(3);
+      expect(first.skippedCount).toBe(0);
+      for (const entry of vault.recipients) {
+        entry.publishedDigest = first.publishedDigests[entry.id];
+      }
+    }
+
+    // 管理者専用フィールド（note / sentYears）のみ変更しても公開ダイジェストは変わらない
+    vault.recipients[0]!.note = "メモだけ更新";
+    vault.recipients[0]!.sentYears[String(CURRENT_NEW_YEAR)] = true;
+    const savedDigest = vault.recipients[0]!.publishedDigest ?? "";
+    expect(savedDigest).toHaveLength(64);
+    expect(await computeRecipientPublishDigest(vault.recipients[0]!)).toBe(
+      savedDigest,
+    );
+
+    // 2 回目: 全件未変更のため API 呼び出し自体をスキップ（KV Write 0 回）
+    const second = await executePublishAllBoxes(
+      { baseUrl: "https://nyl.example.test", adminToken, fetchFn: mockFetch },
+      vault.recipients,
+    );
+    expect(second.kind).toBe("skipped");
+    if (second.kind === "skipped") {
+      expect(second.skippedCount).toBe(3);
+    }
+    expect(publishedBatches).toHaveLength(1);
+
+    // 3 回目: 2 件目の挨拶文のみ変更 → 1 件だけ送信され残り 2 件はスキップ
+    vault.recipients[1]!.years[String(CURRENT_NEW_YEAR)]!.message =
+      "追記したご挨拶文面";
+    const plan = await planChangedRecipientsForPublish(vault.recipients);
+    expect(plan.changedRecipients.map((r) => r.id)).toEqual([
+      vault.recipients[1]!.id,
+    ]);
+    expect(plan.skippedCount).toBe(2);
+
+    const third = await executePublishAllBoxes(
+      { baseUrl: "https://nyl.example.test", adminToken, fetchFn: mockFetch },
+      vault.recipients,
+    );
+    expect(third.kind).toBe("published");
+    if (third.kind === "published") {
+      expect(third.publishedCount).toBe(1);
+      expect(third.skippedCount).toBe(2);
+    }
+    expect(publishedBatches).toHaveLength(2);
+    expect(publishedBatches[1]).toEqual([vault.recipients[1]!.id]);
   });
 });

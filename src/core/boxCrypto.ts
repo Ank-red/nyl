@@ -56,13 +56,15 @@ function isYearGreetingPayload(value: unknown): value is YearGreetingPayload {
   if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
+  const year = value["year"];
+  const cardYear = value["cardYear"];
   return (
-    typeof value.year === "number" &&
-    Number.isFinite(value.year) &&
-    typeof value.cardYear === "number" &&
-    Number.isFinite(value.cardYear) &&
-    typeof value.message === "string" &&
-    typeof value.lotteryNumber === "string"
+    typeof year === "number" &&
+    Number.isFinite(year) &&
+    typeof cardYear === "number" &&
+    Number.isFinite(cardYear) &&
+    typeof value["message"] === "string" &&
+    typeof value["lotteryNumber"] === "string"
   );
 }
 
@@ -85,12 +87,12 @@ function isDecryptedBoxPayload(value: unknown): value is DecryptedBoxPayload {
     return false;
   }
   return (
-    typeof value.recipientName === "string" &&
-    typeof value.honorific === "string" &&
-    typeof value.postalCode === "string" &&
-    typeof value.addressVertical === "string" &&
-    typeof value.showAddress === "boolean" &&
-    isYearsRecord(value.years)
+    typeof value["recipientName"] === "string" &&
+    typeof value["honorific"] === "string" &&
+    typeof value["postalCode"] === "string" &&
+    typeof value["addressVertical"] === "string" &&
+    typeof value["showAddress"] === "boolean" &&
+    isYearsRecord(value["years"])
   );
 }
 
@@ -110,20 +112,21 @@ function isAdminRecipientEntry(value: unknown): value is AdminRecipientEntry {
   if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
-  if (value.note !== undefined && typeof value.note !== "string") {
+  const note = value["note"];
+  if (note !== undefined && typeof note !== "string") {
     return false;
   }
   return (
-    typeof value.id === "string" &&
-    typeof value.keyBase64Url === "string" &&
-    typeof value.recipientName === "string" &&
-    typeof value.honorific === "string" &&
-    typeof value.postalCode === "string" &&
-    typeof value.addressVertical === "string" &&
-    typeof value.showAddress === "boolean" &&
-    isSentYearsRecord(value.sentYears) &&
-    isYearsRecord(value.years) &&
-    typeof value.updatedAt === "string"
+    typeof value["id"] === "string" &&
+    typeof value["keyBase64Url"] === "string" &&
+    typeof value["recipientName"] === "string" &&
+    typeof value["honorific"] === "string" &&
+    typeof value["postalCode"] === "string" &&
+    typeof value["addressVertical"] === "string" &&
+    typeof value["showAddress"] === "boolean" &&
+    isSentYearsRecord(value["sentYears"]) &&
+    isYearsRecord(value["years"]) &&
+    typeof value["updatedAt"] === "string"
   );
 }
 
@@ -131,16 +134,18 @@ function isAdminVaultPayload(value: unknown): value is AdminVaultPayload {
   if (!isPlainRecord(value) || hasForbiddenObjectKey(value)) {
     return false;
   }
+  const defaultYear = value["defaultYear"];
+  const recipients = value["recipients"];
   if (
-    value.schemaVersion !== 1 ||
-    typeof value.defaultYear !== "number" ||
-    !Number.isFinite(value.defaultYear) ||
-    !Array.isArray(value.recipients) ||
-    typeof value.updatedAt !== "string"
+    value["schemaVersion"] !== 1 ||
+    typeof defaultYear !== "number" ||
+    !Number.isFinite(defaultYear) ||
+    !Array.isArray(recipients) ||
+    typeof value["updatedAt"] !== "string"
   ) {
     return false;
   }
-  return value.recipients.every((entry) => isAdminRecipientEntry(entry));
+  return recipients.every((entry) => isAdminRecipientEntry(entry));
 }
 
 function assertValidBoxId(boxId: string): void {

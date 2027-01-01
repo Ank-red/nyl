@@ -96,6 +96,8 @@ export interface AdminRecipientEntry extends RecipientCardFields {
   sentYears: Record<string, boolean>;
   /** 管理者メモ（公開私書箱には含めない） */
   note?: string;
+  /** 直近公開済みペイロードの SHA-256 ダイジェスト（未変更分の KV 書込スキップ用・公開私書箱には含めない） */
+  publishedDigest?: string;
   updatedAt: string;
 }
 
@@ -153,7 +155,7 @@ export interface OmikujiResult {
 
 /** Cloudflare Workers KV 互換最小インタフェース（テスト用モック兼用） */
 export interface KvNamespaceLike {
-  get(key: string): Promise<string | null>;
+  get(key: string, options?: { cacheTtl?: number }): Promise<string | null>;
   put(key: string, value: string): Promise<void>;
   delete?(key: string): Promise<void>;
 }

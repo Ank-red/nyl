@@ -1,5 +1,8 @@
 import { describe, expect, spyOn, test } from "bun:test";
-import { handleWorkerRequest } from "../cloudflare/worker.ts";
+import {
+  handleWorkerRequest,
+  PUBLIC_BOX_KV_CACHE_TTL_SECONDS,
+} from "../cloudflare/worker.ts";
 import {
   decryptBoxPayload,
   encryptAdminVault,
@@ -24,6 +27,7 @@ const TEST_ADMIN_TOKEN = "mock-admin-token-at-least-16-chars";
 interface MockEnvBundle {
   env: WorkerEnv;
   kvStore: Map<string, string>;
+  kvGetCalls: Array<{ key: string; cacheTtl?: number }>;
   assetRequests: string[];
 }
 
@@ -39,10 +43,15 @@ function resolveMockFetchUrl(input: Request | URL | string): string {
 
 function createMockEnv(adminToken?: string): MockEnvBundle {
   const kvStore = new Map<string, string>();
+  const kvGetCalls: Array<{ key: string; cacheTtl?: number }> = [];
   const assetRequests: string[] = [];
 
   const kv: KvNamespaceLike = {
-    async get(key: string): Promise<string | null> {
+    async get(
+      key: string,
+      options?: { cacheTtl?: number },
+    ): Promise<string | null> {
+      kvGetCalls.push({ key, cacheTtl: options?.cacheTtl });
       return kvStore.get(key) ?? null;
     },
     async put(key: string, value: string): Promise<void> {
@@ -82,6 +91,7 @@ function createMockEnv(adminToken?: string): MockEnvBundle {
       NYL_ADMIN_TOKEN: adminToken,
     },
     kvStore,
+    kvGetCalls,
     assetRequests,
   };
 }
@@ -507,6 +517,33 @@ describe("publish & public box retrieval", () => {
     expect(notFound.status).toBe(404);
     expectApiSecurityHeaders(notFound);
     expect(await notFound.json()).toEqual({ error: "not_found" });
+  });
+
+  test("公開私書箱 GET は cacheTtl 付きで KV Read 枠を保護し、管理台帳 GET は cacheTtl なしで即時整合性を維持する", async () => {
+    const { env, kvGetCalls } = createMockEnv(TEST_ADMIN_TOKEN);
+
+    await handleWorkerRequest(
+      new Request(`${TEST_ORIGIN}/api/boxes/missing_box_02`, { method: "GET" }),
+      env,
+    );
+    await handleWorkerRequest(
+      new Request(`${TEST_ORIGIN}/api/admin/vault`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${TEST_ADMIN_TOKEN}` },
+      }),
+      env,
+    );
+
+    expect(kvGetCalls).toEqual([
+      {
+        key: "box:missing_box_02",
+        cacheTtl: PUBLIC_BOX_KV_CACHE_TTL_SECONDS,
+      },
+      {
+        key: "admin:vault",
+        cacheTtl: undefined,
+      },
+    ]);
   });
 });
 

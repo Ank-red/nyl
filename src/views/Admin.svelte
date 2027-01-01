@@ -59,7 +59,7 @@
           {/each}
         </select>
         <label for="admin-target-year">対象年</label>
-        <i>arrow_drop_down</i>
+        <i aria-hidden="true">arrow_drop_down</i>
       </div>
 
       <button
@@ -67,12 +67,12 @@
         class="small secondary"
         onclick={() => adminState.addNextYearSlotForAll()}
       >
-        <i>calendar_add_on</i>
+        <i aria-hidden="true">calendar_add_on</i>
         <span>{adminState.targetYear + 1}年枠を一括追加</span>
       </button>
 
       <a href="/" class="button small border">
-        <i>home</i>
+        <i aria-hidden="true">home</i>
         <span>公開トップ</span>
       </a>
     </div>
@@ -121,7 +121,7 @@
         aria-label="通知を閉じる"
         onclick={() => adminState.dismissToast()}
       >
-        <i>close</i>
+        <i aria-hidden="true">close</i>
       </button>
     </div>
   {/if}

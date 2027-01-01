@@ -14,7 +14,6 @@ import type {
   EncryptedBoxEnvelope,
   EncryptedVaultEnvelope,
   GetVaultResponse,
-  PublishBoxesRequest,
   PutVaultRequest,
   WorkerEnv,
 } from "../src/core/types.ts";
@@ -36,6 +35,9 @@ const MAX_BOX_ENVELOPE_BYTES = 64 * 1024;
 
 /** `POST /api/admin/publish` の最大リクエストボディサイズ（16 MiB） */
 const MAX_PUBLISH_BODY_BYTES = 16 * 1024 * 1024;
+
+/** 公開私書箱 KV 読み取り時のエッジキャッシュ有効期間（秒、未存在 ID 連打を含む KV Read 枠保護用） */
+export const PUBLIC_BOX_KV_CACHE_TTL_SECONDS = 300;
 
 /** 当年カードの元旦解禁時刻（JST 00:00:00） */
 const CURRENT_CARD_UNLOCK_TIMESTAMP_MS = Date.parse(
@@ -188,21 +190,24 @@ function parseEncryptedBoxEnvelope(
   if (!isPlainRecord(value)) {
     return null;
   }
+  const iv = value["iv"];
+  const ct = value["ct"];
+  const updatedAt = value["updatedAt"];
   if (
-    value.v !== 1 ||
-    value.alg !== "AES-256-GCM" ||
-    !isNonEmptyString(value.iv) ||
-    !isNonEmptyString(value.ct) ||
-    !isNonEmptyString(value.updatedAt)
+    value["v"] !== 1 ||
+    value["alg"] !== "AES-256-GCM" ||
+    !isNonEmptyString(iv) ||
+    !isNonEmptyString(ct) ||
+    !isNonEmptyString(updatedAt)
   ) {
     return null;
   }
   return {
     v: 1,
     alg: "AES-256-GCM",
-    iv: value.iv,
-    ct: value.ct,
-    updatedAt: value.updatedAt,
+    iv,
+    ct,
+    updatedAt,
   };
 }
 
@@ -212,28 +217,33 @@ function parseVaultBody(
   if (!isPlainRecord(value)) {
     return null;
   }
+  const iter = value["iter"];
+  const salt = value["salt"];
+  const iv = value["iv"];
+  const ct = value["ct"];
+  const updatedAt = value["updatedAt"];
   if (
-    value.v !== 1 ||
-    value.kdf !== "PBKDF2-SHA256" ||
-    typeof value.iter !== "number" ||
-    !Number.isSafeInteger(value.iter) ||
-    value.iter < VAULT_PBKDF2_ITERATIONS ||
-    value.iter > MAX_VAULT_PBKDF2_ITERATIONS ||
-    !isNonEmptyString(value.salt) ||
-    !isNonEmptyString(value.iv) ||
-    !isNonEmptyString(value.ct) ||
-    !isNonEmptyString(value.updatedAt)
+    value["v"] !== 1 ||
+    value["kdf"] !== "PBKDF2-SHA256" ||
+    typeof iter !== "number" ||
+    !Number.isSafeInteger(iter) ||
+    iter < VAULT_PBKDF2_ITERATIONS ||
+    iter > MAX_VAULT_PBKDF2_ITERATIONS ||
+    !isNonEmptyString(salt) ||
+    !isNonEmptyString(iv) ||
+    !isNonEmptyString(ct) ||
+    !isNonEmptyString(updatedAt)
   ) {
     return null;
   }
   return {
     v: 1,
     kdf: "PBKDF2-SHA256",
-    iter: value.iter,
-    salt: value.salt,
-    iv: value.iv,
-    ct: value.ct,
-    updatedAt: value.updatedAt,
+    iter,
+    salt,
+    iv,
+    ct,
+    updatedAt,
   };
 }
 
@@ -247,10 +257,11 @@ function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
   if (!isPlainRecord(parsed)) {
     return null;
   }
+  const revision = parsed["revision"];
   if (
-    typeof parsed.revision !== "number" ||
-    !Number.isSafeInteger(parsed.revision) ||
-    parsed.revision < 1
+    typeof revision !== "number" ||
+    !Number.isSafeInteger(revision) ||
+    revision < 1
   ) {
     return null;
   }
@@ -260,7 +271,7 @@ function parseStoredVaultEnvelope(raw: string): EncryptedVaultEnvelope | null {
   }
   return {
     ...base,
-    revision: parsed.revision,
+    revision,
   };
 }
 
@@ -268,19 +279,20 @@ function parsePutVaultRequest(value: unknown): PutVaultRequest | null {
   if (!isPlainRecord(value)) {
     return null;
   }
+  const expectedRevision = value["expectedRevision"];
   if (
-    typeof value.expectedRevision !== "number" ||
-    !Number.isSafeInteger(value.expectedRevision) ||
-    value.expectedRevision < 0
+    typeof expectedRevision !== "number" ||
+    !Number.isSafeInteger(expectedRevision) ||
+    expectedRevision < 0
   ) {
     return null;
   }
-  const vault = parseVaultBody(value.vault);
+  const vault = parseVaultBody(value["vault"]);
   if (!vault) {
     return null;
   }
   return {
-    expectedRevision: value.expectedRevision,
+    expectedRevision,
     vault,
   };
 }
@@ -293,22 +305,24 @@ interface ValidatedPublishEntry {
 function parsePublishBoxesRequest(
   value: unknown,
 ): ValidatedPublishEntry[] | null {
-  if (!isPlainRecord(value) || !Array.isArray(value.boxes)) {
+  if (!isPlainRecord(value) || !Array.isArray(value["boxes"])) {
     return null;
   }
-  if (value.boxes.length > MAX_PUBLISH_BOXES) {
+  const rawBoxes = value["boxes"] as unknown[];
+  if (rawBoxes.length > MAX_PUBLISH_BOXES) {
     return null;
   }
 
   const entries: ValidatedPublishEntry[] = [];
-  for (const item of value.boxes as PublishBoxesRequest["boxes"]) {
-    if (!isPlainRecord(item) || typeof item.id !== "string") {
+  for (const item of rawBoxes) {
+    if (!isPlainRecord(item) || typeof item["id"] !== "string") {
       return null;
     }
-    if (!BOX_ID_PATTERN.test(item.id)) {
+    const itemId = item["id"];
+    if (!BOX_ID_PATTERN.test(itemId)) {
       return null;
     }
-    const envelope = parseEncryptedBoxEnvelope(item.envelope);
+    const envelope = parseEncryptedBoxEnvelope(item["envelope"]);
     if (!envelope) {
       return null;
     }
@@ -316,7 +330,7 @@ function parsePublishBoxesRequest(
     if (textEncoder.encode(serialized).byteLength > MAX_BOX_ENVELOPE_BYTES) {
       return null;
     }
-    entries.push({ id: item.id, serialized });
+    entries.push({ id: itemId, serialized });
   }
   return entries;
 }
@@ -337,7 +351,9 @@ async function handlePublicBoxGet(
     return apiJsonResponse({ error: "invalid_box_id" }, 400);
   }
 
-  const stored = await env.NYL_KV.get(`box:${boxId}`);
+  const stored = await env.NYL_KV.get(`box:${boxId}`, {
+    cacheTtl: PUBLIC_BOX_KV_CACHE_TTL_SECONDS,
+  });
   if (stored === null) {
     return apiJsonResponse({ error: "not_found" }, 404);
   }
